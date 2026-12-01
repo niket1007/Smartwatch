@@ -119,6 +119,7 @@ bool DisplayManager::is_sleeping()
 {
     return current_sleep_status;
 }
+
 unsigned long DisplayManager::get_screen_timeout_timer()
 {
     return screen_timeout_timer_;

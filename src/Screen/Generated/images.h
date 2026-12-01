@@ -55,6 +55,7 @@ extern const lv_img_dsc_t img_roundabout_uturn;
 extern const lv_img_dsc_t img_offroute;
 extern const lv_img_dsc_t img_nav_finish;
 extern const lv_img_dsc_t img_developer;
+extern const lv_img_dsc_t img_stopwatch;
 
 #ifndef EXT_IMG_DESC_T
 #define EXT_IMG_DESC_T
@@ -64,7 +65,7 @@ typedef struct _ext_img_desc_t {
 } ext_img_desc_t;
 #endif
 
-extern const ext_img_desc_t images[48];
+extern const ext_img_desc_t images[49];
 
 #ifdef __cplusplus
 }

@@ -53,6 +53,7 @@
     "ui_image_sharp_right.c",
     "ui_image_slight_left.c",
     "ui_image_slight_right.c",
+    "ui_image_stopwatch.c",
     "ui_image_u_turn_left.c",
     "ui_image_u_turn_right.c",
     "ui_image_volume_minus.c",

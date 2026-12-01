@@ -29,7 +29,7 @@ enum ScreensEnum {
     SCREEN_ID_BLUETOOTH = 16,
     SCREEN_ID_WIFI = 17,
     SCREEN_ID_DEVELOPER = 18,
-    SCREEN_ID_COUNTDOWN = 19,
+    SCREEN_ID_STOPWATCH = 19,
     _SCREEN_ID_LAST = 19
 };
 
@@ -52,7 +52,7 @@ typedef struct _objects_t {
     lv_obj_t *bluetooth;
     lv_obj_t *wifi;
     lv_obj_t *developer;
-    lv_obj_t *countdown;
+    lv_obj_t *stopwatch;
     lv_obj_t *parent_container;
     lv_obj_t *status_container;
     lv_obj_t *notif_count_label;
@@ -178,8 +178,16 @@ typedef struct _objects_t {
     lv_obj_t *ls_dev_status_label;
     lv_obj_t *obj38;
     lv_obj_t *ble_deinit_dev_status_label;
-    lv_obj_t *countdown_pc;
-    lv_obj_t *wrefresh_label_1;
+    lv_obj_t *stopwatch_pc;
+    lv_obj_t *hh_label;
+    lv_obj_t *timer_label_2;
+    lv_obj_t *mm_label;
+    lv_obj_t *timer_label_4;
+    lv_obj_t *ss_label;
+    lv_obj_t *play_pause_button;
+    lv_obj_t *play_pause_label;
+    lv_obj_t *reset_button;
+    lv_obj_t *obj39;
 } objects_t;
 
 extern objects_t objects;
@@ -238,8 +246,8 @@ void tick_screen_wifi();
 void create_screen_developer();
 void tick_screen_developer();
 
-void create_screen_countdown();
-void tick_screen_countdown();
+void create_screen_stopwatch();
+void tick_screen_stopwatch();
 
 void tick_screen_by_id(enum ScreensEnum screenId);
 void tick_screen(int screen_index);

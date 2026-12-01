@@ -1,6 +1,6 @@
 #include "images.h"
 
-const ext_img_desc_t images[48] = {
+const ext_img_desc_t images[49] = {
     { "battery_charging", &img_battery_charging },
     { "info", &img_info },
     { "notification", &img_notification },
@@ -49,4 +49,5 @@ const ext_img_desc_t images[48] = {
     { "offroute", &img_offroute },
     { "nav_finish", &img_nav_finish },
     { "developer", &img_developer },
+    { "stopwatch", &img_stopwatch },
 };

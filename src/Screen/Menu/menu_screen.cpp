@@ -56,7 +56,8 @@ esp_err_t MenuScreen::handle_events(uint32_t events)
             }
             case 5:
             {
-                screen_id = SCREEN_ID_ALARM;
+                // screen_id = SCREEN_ID_ALARM;
+                screen_id = SCREEN_ID_STOPWATCH;
                 break;
             }
             case 6:

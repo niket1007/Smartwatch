@@ -21,6 +21,7 @@
 #include "Screen/Bluetooth/bluetooth_screen.h"
 #include "Screen/Wifi/wifi_screen.h"
 #include "Screen/Developer/developer_screen.h"
+#include "Screen/Stopwatch/stopwatch_screen.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -133,8 +134,9 @@ Screen *ScreenManager::get_screen_instance(int id)
     {
         return new DeveloperScreen();
     }
-    case SCREEN_ID_COUNTDOWN:
+    case SCREEN_ID_STOPWATCH:
     {
+        return new StopwatchScreen();
     }
     default:
     {
@@ -279,7 +281,7 @@ esp_err_t ScreenManager::handle_events(uint32_t events)
         return change_screen(SCREEN_ID_HOME);
     }
 
-    if (current_screen_id >= 1 and current_screen_id <= 3)
+    if (current_screen_id >= SCREEN_ID_HOME and current_screen_id <= SCREEN_ID_MENU_SCREEN_TWO)
     {
         if (events & SWIPE_LEFT_EVENT)
         {

@@ -248,12 +248,12 @@ void setup()
 {
     Modes mode = sleep_mode_manager.identify_mode();
 
-    if(mode == Modes::DEEP_SLEEP)
-    {
-        sleep_mode_manager.deep_sleep_init();
-    }
-    else 
-    {
+    // if(mode == Modes::DEEP_SLEEP)
+    // {
+    //     sleep_mode_manager.deep_sleep_init();
+    // }
+    // else 
+    // {
         sleep_mode_manager.light_sleep_init(FT3168);
 
         // Create Background Sensor Monitoring Task, pinned to Core 0
@@ -275,7 +275,7 @@ void setup()
             2,
             &gui_task_handle,
             1);
-    }
+    // }
 
     vTaskDelete(NULL);
 }

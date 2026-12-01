@@ -50,6 +50,9 @@ constexpr uint32_t SETTINGS_OPTION_CLICKED_EVENT = 1U << 17;
 // WIFI
 constexpr uint32_t WIFI_CRED_STORED_EVENT = 1U << 18;
 
+// Update Timer
+constexpr uint32_t UPDATE_COUNTDOWN = 1U << 19;
+
 /*
 *   Other Events
 *   Events received by other tasks [RTC Time Sync Task, Background Task]
