@@ -9,14 +9,6 @@ static constexpr const char *TAG = "CALL_SCREEN";
 
 esp_err_t CallScreen::on_enter()
 {
-
-    // display_manager.set_screen_timeout_enabled(false);
-    // if (display_manager.is_sleeping())
-    // {
-    //     display_manager.wake();
-    //     vTaskDelay(pdMS_TO_TICKS(10));
-    // }
-
     lv_label_set_text(
         objects.caller_name, call_data.get_contact_name().c_str());
 
@@ -115,8 +107,6 @@ esp_err_t CallScreen::update_screen()
 
 esp_err_t CallScreen::on_exit()
 {
-    // display_manager.set_screen_timeout_enabled(true);
-
     return ESP_OK;
 }
 

@@ -141,6 +141,30 @@ bool BluetoothManager::is_init() const
     return is_initialised;
 }
 
+bool BluetoothManager::is_connected() const
+{
+    if (pServer == nullptr)
+    {
+        return false;
+    }
+    return pServer->getConnectedCount() > 0;
+}
+
+std::string BluetoothManager::get_connected_device_name() const
+{
+    return connected_device_name;
+}
+
+int BluetoothManager::get_passkey()
+{
+    return passkey;
+}
+
+BLE_STATUS BluetoothManager::get_ble_status()
+{
+    return ble_status;
+}
+
 esp_err_t BluetoothManager::check_and_init()
 {
     int percent = battery_manager.get_battery_percentage();
@@ -148,6 +172,32 @@ esp_err_t BluetoothManager::check_and_init()
     {
         return init();
     }
+    return ESP_OK;
+}
+
+esp_err_t BluetoothManager::send_to_phone(const JsonDocument& json)
+{
+    if (!is_connected())
+    {
+        log_error("Cannot send BLE data: no client connected");
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    if (pTxCharacteristic == nullptr)
+    {
+        log_error("TX characteristic is null");
+        return ESP_FAIL;
+    }
+
+    String payload;
+    serializeJson(json, payload);
+    payload += "\r\n";
+
+    log_debug("Sending BLE data: %s", payload.c_str());
+
+    pTxCharacteristic->setValue(payload.c_str());
+    pTxCharacteristic->notify();
+
     return ESP_OK;
 }
 
@@ -267,65 +317,6 @@ esp_err_t BluetoothManager::init_advertising()
     return ESP_OK;
 }
 
-bool BluetoothManager::is_connected() const
-{
-    if (pServer == nullptr)
-    {
-        return false;
-    }
-    return pServer->getConnectedCount() > 0;
-}
-
-std::string BluetoothManager::get_connected_device_name() const
-{
-    return connected_device_name;
-}
-
-int BluetoothManager::get_passkey()
-{
-    return passkey;
-}
-
-BLE_STATUS BluetoothManager::get_ble_status()
-{
-    return ble_status;
-}
-
-esp_err_t BluetoothManager::handle_events()
-{
-    if (!is_initialised)
-    {
-        return ESP_ERR_INVALID_STATE;
-    }
-    return ESP_OK;
-}
-
-esp_err_t BluetoothManager::send_to_phone(const JsonDocument& json)
-{
-    if (!is_connected())
-    {
-        log_error("Cannot send BLE data: no client connected");
-        return ESP_ERR_INVALID_STATE;
-    }
-
-    if (pTxCharacteristic == nullptr)
-    {
-        log_error("TX characteristic is null");
-        return ESP_FAIL;
-    }
-
-    String payload;
-    serializeJson(json, payload);
-    payload += "\r\n";
-
-    log_debug("Sending BLE data: %s", payload.c_str());
-
-    pTxCharacteristic->setValue(payload.c_str());
-    pTxCharacteristic->notify();
-
-    return ESP_OK;
-}
-
 esp_err_t BluetoothManager::deinit()
 {
     if (!is_initialised)
@@ -352,3 +343,13 @@ esp_err_t BluetoothManager::deinit()
     log_debug("Bluetooth deinitialized");
     return ESP_OK;
 }
+
+esp_err_t BluetoothManager::handle_events()
+{
+    if (!is_initialised)
+    {
+        return ESP_ERR_INVALID_STATE;
+    }
+    return ESP_OK;
+}
+

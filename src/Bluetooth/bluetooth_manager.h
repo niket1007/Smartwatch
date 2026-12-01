@@ -27,7 +27,6 @@ enum BLE_STATUS
     PAIRED = 5
 };
 
-
 class BluetoothManager
 {
 private:

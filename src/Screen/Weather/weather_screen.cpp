@@ -10,8 +10,6 @@ static constexpr const char *TAG = "WEATHER_SCREEN";
 
 esp_err_t WeatherScreen::on_enter()
 {
-    lv_obj_add_flag(objects.wrefresh_label, LV_OBJ_FLAG_CLICKABLE);
-    
     std::string temp = std::format("{:.2f}", weather_data.get_temp()) + "°C";
     lv_label_set_text(objects.temp_label, temp.c_str());
 
@@ -35,13 +33,14 @@ esp_err_t WeatherScreen::on_enter()
 
     lv_label_set_text(
         objects.wloc_label, ("\uF124 " + weather_data.get_location()).c_str());
+    
+    lv_obj_remove_state(objects.wrefresh_button, LV_STATE_DISABLED);
 
     return ESP_OK;
 }
 
 esp_err_t WeatherScreen::update_screen()
 {
-    lv_obj_add_flag(objects.wrefresh_label, LV_OBJ_FLAG_CLICKABLE);
     if (weather_data.is_temp_dirty())
     {
         std::string temp = std::format("{:.2f}", weather_data.get_temp()) + "°C";
@@ -89,6 +88,9 @@ esp_err_t WeatherScreen::update_screen()
         lv_label_set_text(
             objects.wloc_label, ("\uF124 " + weather_data.get_location()).c_str());
     }
+    
+    lv_obj_remove_state(objects.wrefresh_button, LV_STATE_DISABLED);
+
     return ESP_OK;
 }
 
@@ -117,7 +119,8 @@ void action_weather_refresh_clicked(lv_event_t *e)
 {
     if(background_task_handle != nullptr)
     {
+        lv_obj_add_state(objects.wrefresh_button, LV_STATE_DISABLED);
+
         xTaskNotify(background_task_handle, INIT_WEATHER_FETCH_EVENT,eSetBits);
-        // lv_obj_remove_flag(objects.wrefresh_label, LV_OBJ_FLAG_CLICKABLE);
     }
 }

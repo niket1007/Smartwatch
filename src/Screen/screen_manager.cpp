@@ -133,6 +133,9 @@ Screen *ScreenManager::get_screen_instance(int id)
     {
         return new DeveloperScreen();
     }
+    case SCREEN_ID_COUNTDOWN:
+    {
+    }
     default:
     {
         return new HomeScreen();
