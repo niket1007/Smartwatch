@@ -25,7 +25,7 @@ esp_err_t CallScreen::on_enter()
 
     esp_err_t ret = update_icons(call_data.get_contact_status());
     if(ret != ESP_OK)
-        usb_serial.println("CallScreen :: Failed to update call screen icons");
+        log_error("CallScreen :: Failed to update call screen icons");
 
     return ESP_OK;
 }
@@ -107,8 +107,7 @@ esp_err_t CallScreen::update_screen()
     {
         esp_err_t ret = update_icons(call_data.get_contact_status());
         if(ret != ESP_OK)
-            usb_serial.println(
-                "CallScreen :: Failed to update call screen icons");
+            log_error("CallScreen :: Failed to update call screen icons");
     }
 
     return ESP_OK;

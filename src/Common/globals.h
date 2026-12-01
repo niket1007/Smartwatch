@@ -17,7 +17,11 @@
 // Constants
 #include "constants.h"
 
+// Logs
+#include "logs.h"
+
 // Managers
+#include "SleepMode/sleep_mode_manager.h"
 #include "Battery/battery_manager.h"
 #include "LVGL/lvgl_manager.h"
 #include "WiFi/wifi_manager.h"
@@ -38,6 +42,7 @@ extern HWCDC usb_serial;
 extern SemaphoreHandle_t i2c_mutex;
 extern Arduino_CO5300 *gfx;
 extern Arduino_DataBus *bus;
+extern std::unique_ptr<Arduino_IIC> FT3168;
 
 extern esp_pm_lock_handle_t sleep_lock;
 
@@ -45,6 +50,7 @@ extern bool light_sleep_enable;
 
 extern bool lvgl_get_touch(int16_t &x, int16_t &y);
 
+extern SleepModeManager sleep_mode_manager;
 extern BatteryManager battery_manager;
 extern WifiManager wifi_manager;
 extern RTCManager rtc_manager;

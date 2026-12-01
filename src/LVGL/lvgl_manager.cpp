@@ -10,8 +10,7 @@
 #if LV_USE_LOG != 0
 void lvgl_log_print_cb(lv_log_level_t level, const char *buf) {
   LV_UNUSED(level);
-  // usb_serial.println(buf);
-  usb_serial.flush();
+  log_flush();
 }
 #endif
 
@@ -88,7 +87,7 @@ void lvgl_manager_init() {
   lv_log_register_print_cb(lvgl_log_print_cb);
 #endif
 
-  usb_serial.println("LVL9 initialised");
+  log_debug("LVL9 initialised");
 
   uint32_t screenWidth = gfx->width();
   uint32_t screenHeight = gfx->height();

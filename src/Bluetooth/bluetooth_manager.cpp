@@ -19,12 +19,12 @@ public:
         NimBLEServer* pServer,
         NimBLEConnInfo& connInfo) override
     {
-        // usb_serial.printf(
-        //     "BLE CONNECTED addr=%s handle=%d bonded=%d encrypted=%d\n",
-        //     connInfo.getAddress().toString().c_str(),
-        //     connInfo.getConnHandle(),
-        //     connInfo.isBonded(),
-        //     connInfo.isEncrypted());
+        log_debug(
+            "BLE CONNECTED addr=%s handle=%d bonded=%d encrypted=%d",
+            connInfo.getAddress().toString().c_str(),
+            connInfo.getConnHandle(),
+            connInfo.isBonded(),
+            connInfo.isEncrypted());
 
         BluetoothManager::connected_device_name = connInfo.getAddress().toString();
         
@@ -48,11 +48,11 @@ public:
         NimBLEConnInfo& connInfo,
         int reason) override
     {
-        // usb_serial.printf(
-        //     "BLE DISCONNECTED addr=%s reason=%d (%s)\n",
-        //     connInfo.getAddress().toString().c_str(),
-        //     reason,
-        //     NimBLEUtils::returnCodeToString(reason));
+        log_debug(
+            "BLE DISCONNECTED addr=%s reason=%d (%s)",
+            connInfo.getAddress().toString().c_str(),
+            reason,
+            NimBLEUtils::returnCodeToString(reason));
 
         NimBLEDevice::whiteListAdd(connInfo.getAddress());
         
@@ -73,7 +73,7 @@ public:
     {
         if (!connInfo.isEncrypted())
         {
-            usb_serial.println("BLE authentication failed");
+            log_error("BLE authentication failed");
             
             NimBLEDevice::getServer()->disconnect(connInfo.getConnHandle());
             
@@ -82,7 +82,7 @@ public:
         else 
         {
             BluetoothManager::ble_status = BLE_STATUS::PAIRED;
-            // usb_serial.println("BLE authentication successful");
+            log_debug("BLE authentication successful");
         }
         
         if(gui_task_handle != nullptr)
@@ -115,7 +115,7 @@ public:
 
             if (line.startsWith("GB(")) 
             {
-                // usb_serial.printf("%s\n", line.c_str());
+                log_debug("%s", line.c_str());
             }
         }
     }
@@ -125,11 +125,11 @@ public:
         NimBLEConnInfo& connInfo,
         uint16_t subValue) override
     {
-        // usb_serial.printf(
-        //     "Subscription changed: device=%s value=%u\n",
-        //     connInfo.getAddress().toString().c_str(),
-        //     subValue
-        // );
+        log_debug(
+            "Subscription changed: device=%s value=%u",
+            connInfo.getAddress().toString().c_str(),
+            subValue
+        );
     }
 };
 
@@ -141,15 +141,24 @@ bool BluetoothManager::is_init() const
     return is_initialised;
 }
 
+esp_err_t BluetoothManager::check_and_init()
+{
+    int percent = battery_manager.get_battery_percentage();
+    if (percent >= BLE_INIT_BAT_PERCENT)
+    {
+        return init();
+    }
+    return ESP_OK;
+}
+
 esp_err_t BluetoothManager::init()
 {
     if (is_initialised)
     {
-        // usb_serial.println("Bluetooth already initialized");
         return ESP_OK;
     }
 
-    // usb_serial.println("Initializing Bluetooth");
+    log_debug("Initializing Bluetooth");
 
     NimBLEDevice::init(BLE_DEVICE_NAME);
 
@@ -160,7 +169,7 @@ esp_err_t BluetoothManager::init()
     );
 
     passkey = 100000 + (esp_random() % 900000);
-    usb_serial.printf("PassKey: %d\n", passkey);
+    log_debug("PassKey: %d", passkey);
 
     NimBLEDevice::setSecurityPasskey(passkey);
     NimBLEDevice::setSecurityIOCap(BLE_HS_IO_DISPLAY_ONLY);
@@ -169,7 +178,7 @@ esp_err_t BluetoothManager::init()
     if (pServer == nullptr)
     {
         init_errored = true;
-        usb_serial.println("Failed to create BLE server");
+        log_error("Failed to create BLE server");
         return ESP_FAIL;
     }
 
@@ -179,7 +188,7 @@ esp_err_t BluetoothManager::init()
     if (pService == nullptr)
     {
         init_errored = true;
-        usb_serial.println("Failed to create BLE service");
+        log_error("Failed to create BLE service");
         return ESP_FAIL;
     }
 
@@ -189,7 +198,7 @@ esp_err_t BluetoothManager::init()
     if (pTxCharacteristic == nullptr)
     {
         init_errored = true;
-        usb_serial.println("Failed to create TX characteristic");
+        log_error("Failed to create TX characteristic");
         return ESP_FAIL;
     }
     pTxCharacteristic->setCallbacks(&characteristic_callbacks);
@@ -204,7 +213,7 @@ esp_err_t BluetoothManager::init()
     if (pRxCharacteristic == nullptr)
     {
         init_errored = true;
-        usb_serial.println("Failed to create RX characteristic");
+        log_error("Failed to create RX characteristic");
         return ESP_FAIL;
     }
     pRxCharacteristic->setCallbacks(&characteristic_callbacks);
@@ -215,12 +224,12 @@ esp_err_t BluetoothManager::init()
     if (result != ESP_OK)
     {
         init_errored = true;
-        usb_serial.println("Failed to start BLE advertising");
+        log_error("Failed to start BLE advertising");
         return result;
     }
 
     is_initialised = true;
-    usb_serial.println("Bluetooth initialized successfully");
+    log_debug("Bluetooth initialized successfully");
 
     init_errored = false;
     return ESP_OK;
@@ -233,7 +242,7 @@ esp_err_t BluetoothManager::init_advertising()
     if (pAdvertising == nullptr)
     {
         init_errored = true;
-        usb_serial.println("BLE advertising object is null");
+        log_error("BLE advertising object is null");
         return ESP_FAIL;
     }
 
@@ -249,11 +258,11 @@ esp_err_t BluetoothManager::init_advertising()
     if (!pAdvertising->start())
     {
         init_errored = true;
-        usb_serial.println("Failed to start BLE advertising");
+        log_error("Failed to start BLE advertising");
         return ESP_FAIL;
     }
 
-    usb_serial.printf("BLE advertising started as %s\n", BLE_DEVICE_NAME);
+    log_debug("BLE advertising started as %s", BLE_DEVICE_NAME);
     init_errored = false;
     return ESP_OK;
 }
@@ -295,13 +304,13 @@ esp_err_t BluetoothManager::send_to_phone(const JsonDocument& json)
 {
     if (!is_connected())
     {
-        usb_serial.println("Cannot send BLE data: no client connected");
+        log_error("Cannot send BLE data: no client connected");
         return ESP_ERR_INVALID_STATE;
     }
 
     if (pTxCharacteristic == nullptr)
     {
-        usb_serial.println("TX characteristic is null");
+        log_error("TX characteristic is null");
         return ESP_FAIL;
     }
 
@@ -309,7 +318,7 @@ esp_err_t BluetoothManager::send_to_phone(const JsonDocument& json)
     serializeJson(json, payload);
     payload += "\r\n";
 
-    // usb_serial.printf("Sending BLE data: %s\n", payload.c_str());
+    log_debug("Sending BLE data: %s", payload.c_str());
 
     pTxCharacteristic->setValue(payload.c_str());
     pTxCharacteristic->notify();
@@ -323,8 +332,6 @@ esp_err_t BluetoothManager::deinit()
     {
         return ESP_OK;
     }
-
-    // usb_serial.println("Deinitializing Bluetooth");
     
     bool ret = NimBLEDevice::deinit(true);
     if(!ret)
@@ -342,6 +349,6 @@ esp_err_t BluetoothManager::deinit()
     rxBuffer.clear();
     is_initialised = false;
 
-    usb_serial.println("Bluetooth deinitialized");
+    log_debug("Bluetooth deinitialized");
     return ESP_OK;
 }

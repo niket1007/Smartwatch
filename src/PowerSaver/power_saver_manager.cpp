@@ -9,13 +9,22 @@ esp_err_t PowerSaverManager::init()
 
     if (brightness_mutex_ == nullptr)
     {
-        usb_serial.println("Failed to create brightness mutex");
+        log_error("Failed to create brightness mutex");
         return ESP_ERR_NO_MEM;
     }
 
     int batt = battery_manager.get_battery_percentage();
     change_screen_timeout_value(batt);
     change_brightness_value(batt);
+
+    return ESP_OK;
+}
+
+esp_err_t PowerSaverManager::deep_sleep_init()
+{
+    current_screen_timeout_ = 5000; // set screen timeout to 5 sec
+    display_manager.set_brightness(40);
+    is_touch_disabled_ = true;
 
     return ESP_OK;
 }
@@ -119,7 +128,6 @@ esp_err_t PowerSaverManager::change_screen_timeout_value(int batt)
     if (current_screen_timeout_ != screen_timeout)
     {
         current_screen_timeout_ = screen_timeout;
-        // usb_serial.println("Screen timeout changed");
     }
 
     return ESP_OK;
@@ -176,7 +184,7 @@ esp_err_t PowerSaverManager::handle_ble_event(uint32_t events)
             esp_err_t err = bluetooth_manager.deinit();
             if(err != ESP_OK)
             {
-                usb_serial.println("Failed to deinit bluetooth");
+                log_error("Failed to deinit bluetooth");
             }
         }
     }
@@ -187,7 +195,7 @@ esp_err_t PowerSaverManager::handle_ble_event(uint32_t events)
             esp_err_t err = bluetooth_manager.init();
             if(err != ESP_OK)
             {
-                usb_serial.println("Failed to init bluetooth");
+                log_error("Failed to init bluetooth");
             }
         }
     }
@@ -204,25 +212,25 @@ esp_err_t PowerSaverManager::handle_events(uint32_t events)
         esp_err_t ret = change_brightness_value(batt);
         if(ret != ESP_OK)
         {
-            usb_serial.println("Failed to update brightness");
+            log_error("Failed to update brightness");
         }
 
         ret = change_screen_timeout_value(batt);
         if(ret != ESP_OK)
         {
-            usb_serial.println("Failed to update screen timeout");
+            log_error("Failed to update screen timeout");
         }
     }
 
-    if(events & TOUCH_DISABLED_EVENT)
-    {
-        is_touch_disabled_ = true;
-    }
+    // if(events & TOUCH_DISABLED_EVENT)
+    // {
+    //     is_touch_disabled_ = true;
+    // }
 
-    if(events & TOUCH_ENABLED_EVENT)
-    {
-        is_touch_disabled_ = false;
-    }
+    // if(events & TOUCH_ENABLED_EVENT)
+    // {
+    //     is_touch_disabled_ = false;
+    // }
 
     return ESP_OK;
 }

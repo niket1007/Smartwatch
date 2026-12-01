@@ -39,7 +39,7 @@ std::string BleStatusScreen::get_status_text()
         }
         case BLE_STATUS::PAIRING:
         {
-            std::string passkey = "PAIRING\n" + std::to_string(bluetooth_manager.get_passkey());
+            std::string passkey = "PAIRING" + std::to_string(bluetooth_manager.get_passkey());
             return passkey;
         }
         case BLE_STATUS::PAIRTING_FAILED:

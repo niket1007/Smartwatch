@@ -24,12 +24,12 @@ esp_err_t RTCManager::sync()
     if (!getLocalTime(&timeinfo, 15000))
     {
         errored = true;
-        usb_serial.println("Failed to obtain time from NTP server.");
+        log_error("Failed to obtain time from NTP server");
         return ESP_FAIL;
     } 
     else 
     {
-        usb_serial.println("NTP Time Fetched Successfully!");
+        log_error("NTP Time Fetched Successfully!");
         rtc.setDateTime(timeinfo.tm_year + 1900, 
                         timeinfo.tm_mon + 1, 
                         timeinfo.tm_mday, 
@@ -37,7 +37,7 @@ esp_err_t RTCManager::sync()
                         timeinfo.tm_min, 
                         timeinfo.tm_sec);
         // xSemaphoreGive(i2c_mutex);
-        usb_serial.println("RTC updated with latest time");
+        log_error("RTC updated with latest time");
 
     }
 

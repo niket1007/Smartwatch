@@ -24,8 +24,27 @@ esp_err_t SettingsScreen::handle_events(uint32_t events)
 {
     if (events & (SWIPE_LEFT_EVENT | SWIPE_RIGHT_EVENT))
     {
-        // Menu Screen 2
-        return screen_manager.change_screen(SCREEN_ID_MENU_SCREEN_TWO);
+        if(screen_manager.get_current_screen_id() == SCREEN_ID_SETTINGS)
+        {
+            if (events & SWIPE_LEFT_EVENT | SWIPE_RIGHT_EVENT)
+            {
+                return screen_manager.change_screen(SCREEN_ID_SETTINGS_TWO);
+            }
+        }
+
+        if(screen_manager.get_current_screen_id() == SCREEN_ID_SETTINGS_TWO)
+        {
+            if (events & SWIPE_RIGHT_EVENT)
+            {
+                return screen_manager.change_screen(SCREEN_ID_SETTINGS);
+            }
+
+            if (events & SWIPE_LEFT_EVENT)
+            {
+                // Menu Screen 2
+                return screen_manager.change_screen(SCREEN_ID_MENU_SCREEN_TWO);
+            }
+        }
     }
 
     if (events & SETTINGS_OPTION_CLICKED_EVENT)
@@ -52,6 +71,15 @@ esp_err_t SettingsScreen::handle_events(uint32_t events)
             {
                 screen_id = SCREEN_ID_DEVELOPER;
                 break;
+            }
+            case 5:
+            {
+                if(background_task_handle != nullptr)
+                {
+                    // lv_obj_add_state(objects.power_reset_button, LV_STATE_DISABLED);
+
+                    xTaskNotify(background_task_handle, POWER_RESET_EVENT, eSetBits);
+                }
             }
         }
         return screen_manager.change_screen(screen_id);

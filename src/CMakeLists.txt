@@ -28,6 +28,10 @@ file(GLOB_RECURSE PS_SOURCES ${PS_DIR}/*.cpp)
 set(STORAGE_DIR ./Storage)
 file(GLOB_RECURSE STORAGE_SOURCES ${STORAGE_DIR}/*.cpp)
 
+set(SLEEPMODE_DIR ./SleepMode)
+file(GLOB_RECURSE SLEEPMODE_SOURCES ${SLEEPMODE_DIR}/*.cpp)
+
+
 
 idf_component_register(
     SRCS 
@@ -42,6 +46,7 @@ idf_component_register(
         ${DISPLAY_SOURCES}
         ${PS_SOURCES}
         ${STORAGE_SOURCES}
+        ${SLEEPMODE_SOURCES}
 
     INCLUDE_DIRS 
         .
@@ -55,4 +60,5 @@ idf_component_register(
         ${DISPLAY_DIR}
         ${PS_DIR}
         ${STORAGE_DIR}
+        ${SLEEPMODE_DIR}
 )

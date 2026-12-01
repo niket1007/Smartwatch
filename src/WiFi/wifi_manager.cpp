@@ -12,7 +12,7 @@ esp_err_t WifiManager::init()
 {
     int attempts = 0;
 
-    usb_serial.println("Initiating Wifi Connection");
+    log_debug("Initiating Wifi Connection");
 
     std::array<std::string, 2> cred = storage_manager.fetch_wifi_credentials();
     if(cred[0].empty() or cred[1].empty()) {
@@ -23,8 +23,6 @@ esp_err_t WifiManager::init()
     ssid_ = cred[0];
     password_ = cred[1];
 
-    // usb_serial.printf("SSID: %s; PASSWORD: %s\n", cred[0].c_str(), cred[1].c_str());
-
     WiFi.persistent(false);
     WiFi.mode(WIFI_STA);
 
@@ -32,7 +30,7 @@ esp_err_t WifiManager::init()
     
     while (WiFi.status() != WL_CONNECTED && attempts < WIFI_MAX_ATTEMPTS) {
         vTaskDelay(pdMS_TO_TICKS(500));
-        usb_serial.println("Connecting Wifi ......");
+        log_debug("Connecting Wifi ......");
         attempts++;
     }
 

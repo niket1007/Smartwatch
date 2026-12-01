@@ -40,7 +40,7 @@ MenuScreen *ScreenManager::get_current_menu_screen()
 
 SettingsScreen *ScreenManager::get_current_settings_screen()
 {
-    if (current_screen_id != SCREEN_ID_SETTINGS)
+    if (current_screen_id != SCREEN_ID_SETTINGS and current_screen_id != SCREEN_ID_SETTINGS_TWO)
     {
         return nullptr;
     }
@@ -50,13 +50,17 @@ SettingsScreen *ScreenManager::get_current_settings_screen()
 
 esp_err_t ScreenManager::init()
 {
-    // usb_serial.println("ScreenManager :: init called");
-
     create_screens();
 
-    usb_serial.println("EEZ Home Screen initialized");
+    log_debug("EEZ Home Screen initialized");
 
     return ESP_OK;
+}
+
+void ScreenManager::create_deep_sleep_screen()
+{
+    HomeScreen home_screen;
+    home_screen.create_deep_sleep_screen();
 }
 
 Screen *ScreenManager::get_screen_instance(int id)
@@ -97,6 +101,7 @@ Screen *ScreenManager::get_screen_instance(int id)
         return new MusicScreen();
     }
     case SCREEN_ID_SETTINGS:
+    case SCREEN_ID_SETTINGS_TWO:
     {
         return new SettingsScreen();
     }
@@ -150,7 +155,7 @@ esp_err_t ScreenManager::load_default_screen()
 
     if (current_screen == nullptr)
     {
-        usb_serial.println("Failed to create HomeScreen");
+        log_error("Failed to create HomeScreen");
         return ESP_ERR_NO_MEM;
     }
 
@@ -161,7 +166,7 @@ esp_err_t ScreenManager::change_screen(int new_screen_id)
 {
     if (transition_running_)
     {
-        usb_serial.println("Screen transition already in progress");
+        log_warning("Screen transition already in progress");
         return ESP_ERR_INVALID_STATE;
     }
 
@@ -172,15 +177,12 @@ esp_err_t ScreenManager::change_screen(int new_screen_id)
 
     transition_running_ = true;
 
-    // usb_serial.printf("Changing screen: %d -> %d\n",
-    //     current_screen_id, new_screen_id);
-
     Screen *new_screen = get_screen_instance(new_screen_id);
 
     if (new_screen == nullptr)
     {
-        usb_serial.printf(
-            "Failed to create screen: %d\n",
+        log_error(
+            "Failed to create screen: %d",
             new_screen_id);
 
         transition_running_ = false;
@@ -268,7 +270,6 @@ esp_err_t ScreenManager::navigate(int direction)
 
 esp_err_t ScreenManager::handle_events(uint32_t events)
 {
-    // usb_serial.println("ScreenManager handl_events called");
     if ((events & BACK_TO_HOME_EVENT) and
         (current_screen_id != SCREEN_ID_HOME))
     {
@@ -290,13 +291,11 @@ esp_err_t ScreenManager::handle_events(uint32_t events)
 
     if ((events & BLE_STATUS_EVENT) and (current_screen_id != SCREEN_ID_BLE_STATUS))
     {
-        // usb_serial.println("Ble status event called");
         return change_screen(SCREEN_ID_BLE_STATUS);
     }
 
     if ((events & CALL_SCREEN_EVENT) and (current_screen_id != SCREEN_ID_CALL))
     {
-        // usb_serial.println("Call screen event called");
         return change_screen(SCREEN_ID_CALL);
     }
 

@@ -56,13 +56,11 @@ esp_err_t WifiScreen::handle_events(uint32_t events)
 
 void action_wifi_password_text_area_click(lv_event_t *e)
 {
-    // usb_serial.println("action_wifi_password_text_area_click called");
     lv_keyboard_set_textarea(objects.wifi_keyboard, objects.wifi_password_text_area);
 }
 
 void action_ssid_text_area_click(lv_event_t *e)
 {
-    // usb_serial.println("action_ssid_text_area_click called");
     lv_keyboard_set_textarea(objects.wifi_keyboard, objects.wifi_ssid_text_area);
 }
 
@@ -70,8 +68,6 @@ void action_save_wifi_creds(lv_event_t *e)
 {
     std::string ssid = lv_textarea_get_text(objects.wifi_ssid_text_area);
     std::string password = lv_textarea_get_text(objects.wifi_password_text_area);
-
-    // usb_serial.printf("%s; %s\n", ssid.c_str(), password.c_str());
 
     wifi_manager.update_local_credentials(ssid, password);
 

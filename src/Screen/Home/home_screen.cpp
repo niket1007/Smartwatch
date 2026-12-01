@@ -15,18 +15,71 @@ esp_err_t HomeScreen::on_enter()
 
     ret = update_bat_charging_fields();
     if(ret != ESP_OK)    
-        usb_serial.println("Failed to update charging fields");
+        log_error("Failed to update charging fields");
     
     ret = update_bat_percent_fields();
     if(ret != ESP_OK)    
-        usb_serial.println("Failed to update percentage fields");
+        log_error("Failed to update percentage fields");
     
     ret = update_datetime_fields();
     if(ret != ESP_OK)    
-        usb_serial.println("Failed to update datetime fields");
+        log_error("Failed to update datetime fields");
 
     // TODO: Unhide the notification container and show number of notifications
     return ESP_OK;
+}
+
+void HomeScreen::create_deep_sleep_screen()
+{
+    gfx->fillScreen(RGB565_BLACK);
+    gfx->setTextSize(4);
+    gfx->setTextColor(0xFFFF);
+
+    RTC_DateTime datetime = rtc_manager.get_current_datetime();
+
+    {
+        gfx->setCursor(180, 120);
+        gfx->printf(
+            (std::to_string(battery_manager.get_battery_percentage()) + "%%").c_str());
+    }
+
+    {
+        uint8_t day_of_week = datetime.getWeek();
+        if (day_of_week < 0 || day_of_week > 6) 
+        {
+            day_of_week = 0;
+        }
+
+        gfx->setCursor(130, 200);
+        gfx->printf(days[day_of_week]);
+    }
+
+    {
+        int hour = datetime.getHour();
+
+        gfx->setCursor(100, 250);
+        gfx->printf(
+            "%02d : %02d %s",
+            hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour),
+            datetime.getMinute(),
+            hour >= 12 ? "PM" : "AM"
+        );
+    }
+
+    {
+        int month = datetime.getMonth();
+        if (month < 1 || month > 12) {
+            month = 1;
+        }
+
+        gfx->setCursor(50, 300);
+        gfx->printf(
+            "%02d - %s - %04d", 
+            datetime.getDay(), 
+            months[month - 1], 
+            datetime.getYear()
+        );
+    }    
 }
 
 const lv_image_dsc_t *HomeScreen::get_battery_icon(bool charging, int percent)
@@ -98,7 +151,8 @@ esp_err_t HomeScreen::update_datetime_fields()
     
     uint8_t day_of_week = datetime.getWeek();
 
-    if (day_of_week < 0 || day_of_week > 6) {
+    if (day_of_week < 0 || day_of_week > 6) 
+    {
         day_of_week = 0;
     }
 
@@ -167,28 +221,27 @@ esp_err_t HomeScreen::on_exit()
 
 esp_err_t HomeScreen::handle_events(uint32_t events)
 {
-    // usb_serial.println("HomeScreen :: handle_events called");
 
     esp_err_t ret = ESP_OK;
     if (events & BAT_CHARGE_CHG_EVENT)
     {
         ret = update_bat_charging_fields();
         if(ret != ESP_OK)
-            usb_serial.println("Failed to update charging fields");
+            log_error("Failed to update charging fields");
     }
 
     if (events & BAT_PERCENT_CHG_EVENT)
     {
         ret = update_bat_percent_fields();
         if(ret != ESP_OK)    
-            usb_serial.println("Failed to update percentage fields");
+            log_error("Failed to update percentage fields");
     }
 
     if (events & UPDATE_TIME_EVENT)
     {
         ret = update_datetime_fields();
         if(ret != ESP_OK)    
-            usb_serial.println("Failed to update datetime fields");
+            log_error("Failed to update datetime fields");
     }
 
     return ESP_OK;

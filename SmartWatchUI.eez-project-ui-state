@@ -1,6 +1,6 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[SmartWatchUI.eez-project]:/userPages/14",
+    "selectedUserPageObject": "[SmartWatchUI.eez-project]:/userPages/11",
     "selectedBitmapObject": "[SmartWatchUI.eez-project]:/bitmaps/46",
     "subnavigationSelectedItems": {
       "variables-tab/sub-navigation/selected-item": "Global"
@@ -194,14 +194,26 @@
               "children": [
                 {
                   "type": "tab",
-                  "id": "#5843f785-a2c6-49aa-bc78-957d610e5e4b",
-                  "name": "Bluetooth",
+                  "id": "#8f0acda1-e2f5-450b-a182-1832c54bfe4d",
+                  "name": "Settings",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[SmartWatchUI.eez-project]:/userPages/14",
+                    "objectPath": "[SmartWatchUI.eez-project]:/userPages/11",
                     "permanent": false
                   },
                   "icon": "svg:page"
+                },
+                {
+                  "type": "tab",
+                  "id": "#4a857638-ff08-40d1-88cb-471d69c36a03",
+                  "name": "Settings",
+                  "component": "editor",
+                  "config": {
+                    "objectPath": "[SmartWatchUI.eez-project]:/settings",
+                    "subObjectPath": "[SmartWatchUI.eez-project]:/settings",
+                    "permanent": false
+                  },
+                  "icon": "material:settings"
                 }
               ],
               "active": true
@@ -1071,7 +1083,7 @@
           "x": -205,
           "y": -251
         },
-        "scale": 0.9
+        "scale": 1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1108,7 +1120,6 @@
       "selectionBack": {
         "0": {
           "0": {
-            "1": {},
             "$selected": true
           }
         }
@@ -1118,7 +1129,7 @@
           "x": -205,
           "y": -251
         },
-        "scale": 0.9
+        "scale": 1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1134,9 +1145,8 @@
           "0": {
             "0": {},
             "1": {},
-            "2": {
-              "$selected": true
-            }
+            "2": {},
+            "$selected": true
           }
         }
       },
@@ -1145,7 +1155,7 @@
           "x": -205,
           "y": -251
         },
-        "scale": 0.9
+        "scale": 1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1159,18 +1169,10 @@
       "selectionBack": {
         "0": {
           "0": {
-            "0": {
-              "$selected": true
-            },
-            "1": {
-              "$selected": true
-            },
-            "2": {
-              "$selected": true
-            },
-            "3": {
-              "$selected": true
-            }
+            "0": {},
+            "1": {},
+            "2": {},
+            "3": {}
           }
         }
       },
@@ -1179,7 +1181,7 @@
           "x": -205,
           "y": -251
         },
-        "scale": 0.9
+        "scale": 1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1248,7 +1250,7 @@
           "x": -205,
           "y": -251
         },
-        "scale": 0.9
+        "scale": 1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1271,7 +1273,7 @@
           "x": -241.45000000000002,
           "y": -302.31062393188483
         },
-        "scale": 0.9
+        "scale": 1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1294,7 +1296,7 @@
           "x": -205,
           "y": -251
         },
-        "scale": 0.9
+        "scale": 1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1317,7 +1319,7 @@
           "x": -205,
           "y": -251
         },
-        "scale": 0.9
+        "scale": 1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1330,7 +1332,9 @@
       "selectionFront": {},
       "selectionBack": {
         "0": {
-          "0": {}
+          "0": {
+            "3": {}
+          }
         }
       },
       "transform": {
@@ -1338,7 +1342,7 @@
           "x": -205,
           "y": -251
         },
-        "scale": 0.9
+        "scale": 1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1352,7 +1356,9 @@
       "selectionBack": {
         "0": {
           "0": {
-            "$selected": true
+            "0": {
+              "$selected": true
+            }
           }
         }
       },
@@ -1361,7 +1367,7 @@
           "x": -205,
           "y": -251
         },
-        "scale": 0.9
+        "scale": 1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1444,7 +1450,30 @@
           "x": -205,
           "y": -251
         },
-        "scale": 0.9
+        "scale": 1
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartWatchUI.eez-project]:/userPages/17[flow-state]": {
+      "selectionFront": {},
+      "selectionBack": {
+        "0": {
+          "0": {
+            "$selected": true
+          }
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": -205,
+          "y": -251
+        },
+        "scale": 1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1467,7 +1496,10 @@
   "selectedStylePropertyName": "",
   "lvglPart": "MAIN",
   "lvglState": "DEFAULT",
-  "lvglExpandedPropertiesGroup": [],
+  "lvglExpandedPropertiesGroup": [
+    "BORDER",
+    "MISCELLANEOUS"
+  ],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
   "flowZoom": 1,

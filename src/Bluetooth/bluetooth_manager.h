@@ -49,6 +49,7 @@ public:
 
 
     esp_err_t init();
+    esp_err_t check_and_init();
     esp_err_t deinit();
     esp_err_t handle_events();
 

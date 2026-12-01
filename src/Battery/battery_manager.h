@@ -24,4 +24,6 @@ public:
 
     void disable_display_power();
     void enable_display_power();
+
+    void reset();
 };
