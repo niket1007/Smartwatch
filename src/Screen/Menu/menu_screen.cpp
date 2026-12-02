@@ -31,7 +31,7 @@ esp_err_t MenuScreen::handle_events(uint32_t events)
     if(events & MENU_OPTION_CLICKED_EVENT)
     {
         int id = get_selected_option_id();
-        int screen_id = SCREEN_ID_MENU_SCREEN_ONE;
+        int screen_id = SCREEN_ID_MENU;
         switch(id)
         {
             case 1:
@@ -56,21 +56,25 @@ esp_err_t MenuScreen::handle_events(uint32_t events)
             }
             case 5:
             {
-                // screen_id = SCREEN_ID_ALARM;
-                screen_id = SCREEN_ID_STOPWATCH;
+                screen_id = SCREEN_ID_ALARM;
                 break;
             }
             case 6:
             {
-                screen_id = SCREEN_ID_MUSIC;
+                screen_id = SCREEN_ID_STOPWATCH;
                 break;
             }
             case 7:
             {
-                screen_id = SCREEN_ID_SETTINGS;
+                screen_id = SCREEN_ID_MUSIC;
                 break;
             }
             case 8:
+            {
+                screen_id = SCREEN_ID_SETTINGS;
+                break;
+            }
+            case 9:
             {
                 screen_id = SCREEN_ID_INFO;
                 break;

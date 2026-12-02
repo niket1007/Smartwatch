@@ -42,7 +42,7 @@ esp_err_t SettingsScreen::handle_events(uint32_t events)
             if (events & SWIPE_LEFT_EVENT)
             {
                 // Menu Screen 2
-                return screen_manager.change_screen(SCREEN_ID_MENU_SCREEN_TWO);
+                return screen_manager.change_screen(SCREEN_ID_MENU);
             }
         }
     }

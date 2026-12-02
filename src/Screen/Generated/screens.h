@@ -12,31 +12,29 @@ extern "C" {
 enum ScreensEnum {
     _SCREEN_ID_FIRST = 1,
     SCREEN_ID_HOME = 1,
-    SCREEN_ID_MENU_SCREEN_ONE = 2,
-    SCREEN_ID_MENU_SCREEN_TWO = 3,
-    SCREEN_ID_CALL = 4,
-    SCREEN_ID_BLE_STATUS = 5,
-    SCREEN_ID_NOTIFICATION = 6,
-    SCREEN_ID_MUSIC = 7,
-    SCREEN_ID_WEATHER = 8,
-    SCREEN_ID_NAVIGATION = 9,
-    SCREEN_ID_ALARM = 10,
-    SCREEN_ID_CALENDAR = 11,
-    SCREEN_ID_SETTINGS = 12,
-    SCREEN_ID_SETTINGS_TWO = 13,
-    SCREEN_ID_INFO = 14,
-    SCREEN_ID_BRIGHTNESS = 15,
-    SCREEN_ID_BLUETOOTH = 16,
-    SCREEN_ID_WIFI = 17,
-    SCREEN_ID_DEVELOPER = 18,
-    SCREEN_ID_STOPWATCH = 19,
-    _SCREEN_ID_LAST = 19
+    SCREEN_ID_MENU = 2,
+    SCREEN_ID_CALL = 3,
+    SCREEN_ID_BLE_STATUS = 4,
+    SCREEN_ID_NOTIFICATION = 5,
+    SCREEN_ID_MUSIC = 6,
+    SCREEN_ID_WEATHER = 7,
+    SCREEN_ID_NAVIGATION = 8,
+    SCREEN_ID_ALARM = 9,
+    SCREEN_ID_CALENDAR = 10,
+    SCREEN_ID_SETTINGS = 11,
+    SCREEN_ID_SETTINGS_TWO = 12,
+    SCREEN_ID_INFO = 13,
+    SCREEN_ID_BRIGHTNESS = 14,
+    SCREEN_ID_BLUETOOTH = 15,
+    SCREEN_ID_WIFI = 16,
+    SCREEN_ID_DEVELOPER = 17,
+    SCREEN_ID_STOPWATCH = 18,
+    _SCREEN_ID_LAST = 18
 };
 
 typedef struct _objects_t {
     lv_obj_t *home;
-    lv_obj_t *menu_screen_one;
-    lv_obj_t *menu_screen_two;
+    lv_obj_t *menu;
     lv_obj_t *call;
     lv_obj_t *ble_status;
     lv_obj_t *notification;
@@ -63,16 +61,25 @@ typedef struct _objects_t {
     lv_obj_t *battery_icon;
     lv_obj_t *battery_percentage_bar;
     lv_obj_t *battery_percentage_label;
-    lv_obj_t *menu_one_pc;
+    lv_obj_t *menu_new_pc;
     lv_obj_t *obj0;
     lv_obj_t *obj1;
     lv_obj_t *obj2;
     lv_obj_t *obj3;
-    lv_obj_t *menu_two_pc;
     lv_obj_t *obj4;
     lv_obj_t *obj5;
     lv_obj_t *obj6;
     lv_obj_t *obj7;
+    lv_obj_t *obj8;
+    lv_obj_t *obj9;
+    lv_obj_t *obj10;
+    lv_obj_t *obj11;
+    lv_obj_t *obj12;
+    lv_obj_t *obj13;
+    lv_obj_t *obj14;
+    lv_obj_t *obj15;
+    lv_obj_t *obj16;
+    lv_obj_t *obj17;
     lv_obj_t *call_container;
     lv_obj_t *caller_name;
     lv_obj_t *phone_number;
@@ -83,14 +90,14 @@ typedef struct _objects_t {
     lv_obj_t *blestatus_pc;
     lv_obj_t *ble_con_status_label;
     lv_obj_t *notification_pc;
-    lv_obj_t *obj8;
-    lv_obj_t *obj9;
+    lv_obj_t *obj18;
+    lv_obj_t *obj19;
     lv_obj_t *calls_notif_count;
-    lv_obj_t *obj10;
-    lv_obj_t *obj11;
+    lv_obj_t *obj20;
+    lv_obj_t *obj21;
     lv_obj_t *messages_notif_count;
-    lv_obj_t *obj12;
-    lv_obj_t *obj13;
+    lv_obj_t *obj22;
+    lv_obj_t *obj23;
     lv_obj_t *others_notif_count;
     lv_obj_t *music_pc;
     lv_obj_t *music_name_label;
@@ -106,7 +113,7 @@ typedef struct _objects_t {
     lv_obj_t *weather_type_label;
     lv_obj_t *wloc_label;
     lv_obj_t *high_temp_container;
-    lv_obj_t *obj14;
+    lv_obj_t *obj24;
     lv_obj_t *high_temp_label;
     lv_obj_t *low_temp_container;
     lv_obj_t *low_const_label;
@@ -121,41 +128,41 @@ typedef struct _objects_t {
     lv_obj_t *rain_chance_const_label;
     lv_obj_t *rain_chance_label;
     lv_obj_t *wrefresh_button;
-    lv_obj_t *obj15;
+    lv_obj_t *obj25;
     lv_obj_t *navigation_pc;
     lv_obj_t *direction_icon;
     lv_obj_t *direction_label;
     lv_obj_t *direction_instr_label;
     lv_obj_t *distance_label;
-    lv_obj_t *obj16;
-    lv_obj_t *obj17;
+    lv_obj_t *obj26;
+    lv_obj_t *obj27;
     lv_obj_t *eta_label;
     lv_obj_t *alarm_pc;
     lv_obj_t *calendar_pc;
     lv_obj_t *calendar_calendar;
     lv_obj_t *settings_pc;
-    lv_obj_t *obj18;
-    lv_obj_t *obj19;
-    lv_obj_t *obj20;
-    lv_obj_t *obj21;
-    lv_obj_t *settings_two_pc;
-    lv_obj_t *power_reset_button;
-    lv_obj_t *obj22;
-    lv_obj_t *deep_sleep_button;
-    lv_obj_t *obj23;
-    lv_obj_t *info_pc;
-    lv_obj_t *obj24;
-    lv_obj_t *obj25;
-    lv_obj_t *obj26;
-    lv_obj_t *obj27;
     lv_obj_t *obj28;
     lv_obj_t *obj29;
+    lv_obj_t *obj30;
+    lv_obj_t *obj31;
+    lv_obj_t *settings_two_pc;
+    lv_obj_t *power_reset_button;
+    lv_obj_t *obj32;
+    lv_obj_t *deep_sleep_button;
+    lv_obj_t *obj33;
+    lv_obj_t *info_pc;
+    lv_obj_t *obj34;
+    lv_obj_t *obj35;
+    lv_obj_t *obj36;
+    lv_obj_t *obj37;
+    lv_obj_t *obj38;
+    lv_obj_t *obj39;
     lv_obj_t *brightness_pc;
     lv_obj_t *brightness_slider;
     lv_obj_t *brightness_percent_label;
     lv_obj_t *bluetooth_pc;
-    lv_obj_t *obj30;
-    lv_obj_t *obj31;
+    lv_obj_t *obj40;
+    lv_obj_t *obj41;
     lv_obj_t *ble_device_name;
     lv_obj_t *ble_toggle_button;
     lv_obj_t *wifi_pc;
@@ -165,18 +172,18 @@ typedef struct _objects_t {
     lv_obj_t *wifi_keyboard;
     lv_obj_t *wifi_save_cred_button;
     lv_obj_t *developer_pc;
-    lv_obj_t *obj32;
-    lv_obj_t *obj33;
+    lv_obj_t *obj42;
+    lv_obj_t *obj43;
     lv_obj_t *wifi_dev_status_label;
-    lv_obj_t *obj34;
+    lv_obj_t *obj44;
     lv_obj_t *rtc_dev_status_label;
-    lv_obj_t *obj35;
+    lv_obj_t *obj45;
     lv_obj_t *ble_init_dev_status_label;
-    lv_obj_t *obj36;
+    lv_obj_t *obj46;
     lv_obj_t *battery_dev_status_label;
-    lv_obj_t *obj37;
+    lv_obj_t *obj47;
     lv_obj_t *ls_dev_status_label;
-    lv_obj_t *obj38;
+    lv_obj_t *obj48;
     lv_obj_t *ble_deinit_dev_status_label;
     lv_obj_t *stopwatch_pc;
     lv_obj_t *hh_label;
@@ -187,7 +194,7 @@ typedef struct _objects_t {
     lv_obj_t *play_pause_button;
     lv_obj_t *play_pause_label;
     lv_obj_t *reset_button;
-    lv_obj_t *obj39;
+    lv_obj_t *obj49;
 } objects_t;
 
 extern objects_t objects;
@@ -195,11 +202,8 @@ extern objects_t objects;
 void create_screen_home();
 void tick_screen_home();
 
-void create_screen_menu_screen_one();
-void tick_screen_menu_screen_one();
-
-void create_screen_menu_screen_two();
-void tick_screen_menu_screen_two();
+void create_screen_menu();
+void tick_screen_menu();
 
 void create_screen_call();
 void tick_screen_call();

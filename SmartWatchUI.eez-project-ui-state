@@ -1,7 +1,7 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[SmartWatchUI.eez-project]:/userPages/11",
-    "selectedBitmapObject": "[SmartWatchUI.eez-project]:/bitmaps/46",
+    "selectedUserPageObject": "[SmartWatchUI.eez-project]:/userPages/17",
+    "selectedBitmapObject": "[SmartWatchUI.eez-project]:/bitmaps/48",
     "subnavigationSelectedItems": {
       "variables-tab/sub-navigation/selected-item": "Global"
     }
@@ -165,7 +165,8 @@
                       "enableClose": false,
                       "icon": "svg:hierarchy"
                     }
-                  ]
+                  ],
+                  "active": true
                 },
                 {
                   "type": "tabset",
@@ -194,12 +195,23 @@
               "children": [
                 {
                   "type": "tab",
-                  "id": "#8f0acda1-e2f5-450b-a182-1832c54bfe4d",
-                  "name": "Settings",
+                  "id": "#2b7d4e3a-e11c-43fa-8932-d93b16cb9b40",
+                  "name": "Developer",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[SmartWatchUI.eez-project]:/userPages/11",
+                    "objectPath": "[SmartWatchUI.eez-project]:/userPages/17",
                     "permanent": false
+                  },
+                  "icon": "svg:page"
+                },
+                {
+                  "type": "tab",
+                  "id": "#f5118aa7-95b5-4318-81cd-936968d41df6",
+                  "name": "Stopwatch",
+                  "component": "editor",
+                  "config": {
+                    "objectPath": "[SmartWatchUI.eez-project]:/userPages/18",
+                    "permanent": true
                   },
                   "icon": "svg:page"
                 },
@@ -215,8 +227,7 @@
                   },
                   "icon": "material:settings"
                 }
-              ],
-              "active": true
+              ]
             },
             {
               "type": "row",
@@ -1068,15 +1079,7 @@
     "[SmartWatchUI.eez-project]:/userPages/0[flow-state]": {
       "selectionFront": {},
       "selectionBack": {
-        "0": {
-          "0": {
-            "0": {},
-            "3": {},
-            "4": {
-              "1": {}
-            }
-          }
-        }
+        "0": {}
       },
       "transform": {
         "translate": {
@@ -1120,7 +1123,9 @@
       "selectionBack": {
         "0": {
           "0": {
-            "$selected": true
+            "2": {
+              "$selected": true
+            }
           }
         }
       },
@@ -1145,8 +1150,7 @@
           "0": {
             "0": {},
             "1": {},
-            "2": {},
-            "$selected": true
+            "2": {}
           }
         }
       },
@@ -1194,15 +1198,17 @@
       "selectionFront": {},
       "selectionBack": {
         "0": {
-          "0": {}
+          "0": {
+            "2": {}
+          }
         }
       },
       "transform": {
         "translate": {
-          "x": -184.5,
-          "y": -225.9
+          "x": -205,
+          "y": -251
         },
-        "scale": 0.9
+        "scale": 1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1227,7 +1233,7 @@
           "x": -205,
           "y": -251
         },
-        "scale": 0.9
+        "scale": 1
       },
       "timeline": {
         "isEditorActive": false,
@@ -1241,7 +1247,10 @@
       "selectionBack": {
         "0": {
           "0": {
-            "$selected": true
+            "8": {
+              "0": {},
+              "$selected": true
+            }
           }
         }
       },
@@ -1270,8 +1279,8 @@
       },
       "transform": {
         "translate": {
-          "x": -241.45000000000002,
-          "y": -302.31062393188483
+          "x": -205,
+          "y": -251
         },
         "scale": 1
       },
@@ -1286,9 +1295,7 @@
       "selectionFront": {},
       "selectionBack": {
         "0": {
-          "0": {
-            "$selected": true
-          }
+          "0": {}
         }
       },
       "transform": {
@@ -1402,8 +1409,10 @@
       "selectionBack": {
         "0": {
           "0": {
-            "2": {},
-            "3": {}
+            "0": {},
+            "1": {
+              "$selected": true
+            }
           }
         }
       },
@@ -1444,7 +1453,13 @@
     },
     "[SmartWatchUI.eez-project]:/userPages/16[flow-state]": {
       "selectionFront": {},
-      "selectionBack": {},
+      "selectionBack": {
+        "0": {
+          "0": {
+            "4": {}
+          }
+        }
+      },
       "transform": {
         "translate": {
           "x": -205,
@@ -1460,6 +1475,30 @@
       }
     },
     "[SmartWatchUI.eez-project]:/userPages/17[flow-state]": {
+      "selectionFront": {},
+      "selectionBack": {
+        "0": {
+          "0": {
+            "0": {},
+            "$selected": true
+          }
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": -205,
+          "y": -251
+        },
+        "scale": 1
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartWatchUI.eez-project]:/userPages/18[flow-state]": {
       "selectionFront": {},
       "selectionBack": {
         "0": {
@@ -1496,13 +1535,10 @@
   "selectedStylePropertyName": "",
   "lvglPart": "MAIN",
   "lvglState": "DEFAULT",
-  "lvglExpandedPropertiesGroup": [
-    "BORDER",
-    "MISCELLANEOUS"
-  ],
+  "lvglExpandedPropertiesGroup": [],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
   "flowZoom": 1,
   "implementationLanguage": "C",
-  "openDialogDefaultPath": "C:\\Github_repos\\Smartwatch_platformio\\src\\Screen\\Generated"
+  "openDialogDefaultPath": "C:\\Users\\user\\Downloads\\stopwatch.png"
 }

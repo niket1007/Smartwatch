@@ -22,7 +22,7 @@ esp_err_t NotificationScreen::handle_events(uint32_t events)
     if(events & (SWIPE_LEFT_EVENT | SWIPE_RIGHT_EVENT))
     {
         // Menu Screen 1
-        return screen_manager.change_screen(SCREEN_ID_MENU_SCREEN_ONE);
+        return screen_manager.change_screen(SCREEN_ID_MENU);
     }
     return ESP_OK;
 }

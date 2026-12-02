@@ -30,8 +30,7 @@ static constexpr const char *TAG = "SCREEN_MANAGER";
 
 MenuScreen *ScreenManager::get_current_menu_screen()
 {
-    if (current_screen_id != SCREEN_ID_MENU_SCREEN_ONE &&
-        current_screen_id != SCREEN_ID_MENU_SCREEN_TWO)
+    if (current_screen_id != SCREEN_ID_MENU)
     {
         return nullptr;
     }
@@ -72,8 +71,7 @@ Screen *ScreenManager::get_screen_instance(int id)
     {
         return new HomeScreen();
     }
-    case SCREEN_ID_MENU_SCREEN_ONE:
-    case SCREEN_ID_MENU_SCREEN_TWO:
+    case SCREEN_ID_MENU:
     {
         return new MenuScreen();
     }
@@ -224,40 +222,16 @@ esp_err_t ScreenManager::navigate(int direction)
 {
     int next_screen = current_screen_id;
 
-    if (direction == SWIPE_LEFT_EVENT)
+    if ((direction == SWIPE_LEFT_EVENT) || (direction == SWIPE_RIGHT_EVENT))
     {
         switch (current_screen_id)
         {
         case SCREEN_ID_HOME:
-            next_screen = SCREEN_ID_MENU_SCREEN_ONE;
+            next_screen = SCREEN_ID_MENU;
             break;
 
-        case SCREEN_ID_MENU_SCREEN_ONE:
-            next_screen = SCREEN_ID_MENU_SCREEN_TWO;
-            break;
-
-        case SCREEN_ID_MENU_SCREEN_TWO:
+        case SCREEN_ID_MENU:
             next_screen = SCREEN_ID_HOME;
-            break;
-
-        default:
-            return ESP_ERR_INVALID_STATE;
-        }
-    }
-    else if (direction == SWIPE_RIGHT_EVENT)
-    {
-        switch (current_screen_id)
-        {
-        case SCREEN_ID_HOME:
-            next_screen = SCREEN_ID_MENU_SCREEN_TWO;
-            break;
-
-        case SCREEN_ID_MENU_SCREEN_ONE:
-            next_screen = SCREEN_ID_HOME;
-            break;
-
-        case SCREEN_ID_MENU_SCREEN_TWO:
-            next_screen = SCREEN_ID_MENU_SCREEN_ONE;
             break;
 
         default:
@@ -281,7 +255,7 @@ esp_err_t ScreenManager::handle_events(uint32_t events)
         return change_screen(SCREEN_ID_HOME);
     }
 
-    if (current_screen_id >= SCREEN_ID_HOME and current_screen_id <= SCREEN_ID_MENU_SCREEN_TWO)
+    if (current_screen_id >= SCREEN_ID_HOME and current_screen_id <= SCREEN_ID_MENU)
     {
         if (events & SWIPE_LEFT_EVENT)
         {
@@ -313,7 +287,7 @@ esp_err_t ScreenManager::handle_events(uint32_t events)
 // LVGL Gesture Event
 void action_gesture_func(lv_event_t *e)
 {
-    if(power_saver_manager.is_touch_disabled())
+    if (power_saver_manager.is_touch_disabled())
     {
         if ((gui_task_handle != nullptr) and
             (screen_manager.get_current_screen_id() != SCREEN_ID_HOME))
@@ -323,8 +297,7 @@ void action_gesture_func(lv_event_t *e)
         }
         return;
     }
-    
-    
+
     lv_dir_t dir = lv_indev_get_gesture_dir(lv_indev_active());
 
     if (dir == LV_DIR_LEFT)
@@ -347,5 +320,4 @@ void action_gesture_func(lv_event_t *e)
                 eSetBits);
         }
     }
-    
 }

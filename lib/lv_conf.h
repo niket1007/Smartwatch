@@ -40,7 +40,7 @@
  * - LV_STDLIB_RTTHREAD:    RT-Thread implementation
  * - LV_STDLIB_CUSTOM:      Implement the functions externally
  */
-#define LV_USE_STDLIB_MALLOC    LV_STDLIB_BUILTIN
+#define LV_USE_STDLIB_MALLOC    LV_STDLIB_CLIB  /* system heap: >16KB allocs spill to PSRAM (CONFIG_SPIRAM_USE_MALLOC) */
 
 /** Possible values
  * - LV_STDLIB_BUILTIN:     LVGL's built in implementation
