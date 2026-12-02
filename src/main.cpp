@@ -47,7 +47,7 @@ bool lvgl_get_touch(int16_t &x, int16_t &y)
 {
     bool is_touched = false;
 
-    if (power_saver_manager.is_touch_disabled() or display_manager.is_sleeping())
+    if (power_saver_manager.is_touch_disabled() || display_manager.is_sleeping())
     {
         return false;
     }
@@ -114,14 +114,6 @@ void background_func(void *pvParameters)
 
         if (notified)
         {
-
-            if (events & DEEP_SLEEP_INIT)
-            {
-                // Restart; identify_mode() sees low battery and enters deep sleep from a clean boot.
-                log_debug("Low battery, restarting into deep sleep");
-                log_flush();
-                esp_restart();
-            }
 
             if (events & POWER_RESET_EVENT)
             {
@@ -224,7 +216,7 @@ void gui_func(void *pvParameters)
         if (app_events)
         {
             screen_manager.handle_events(app_events);
-            power_saver_manager.handle_events(app_events);
+            power_saver_manager.handle_gui_events(app_events);
         }
 
         if (!display_manager.is_sleeping())
@@ -246,36 +238,27 @@ void gui_func(void *pvParameters)
 // ==========================================================
 void setup()
 {
-    Modes mode = sleep_mode_manager.identify_mode();
+    boot_manager.init(FT3168);
 
-    // if(mode == Modes::DEEP_SLEEP)
-    // {
-    //     sleep_mode_manager.deep_sleep_init();
-    // }
-    // else 
-    // {
-        sleep_mode_manager.light_sleep_init(FT3168);
+    // Create Background Sensor Monitoring Task, pinned to Core 0
+    xTaskCreatePinnedToCore(
+        background_func,
+        "BACKGROUND",
+        12288,
+        NULL,
+        1,
+        &background_task_handle,
+        0);
 
-        // Create Background Sensor Monitoring Task, pinned to Core 0
-        xTaskCreatePinnedToCore(
-            background_func,
-            "BACKGROUND",
-            12288,
-            NULL,
-            1,
-            &background_task_handle,
-            0);
-
-        // Create GUI Task, pinned to Core 1
-        xTaskCreatePinnedToCore(
-            gui_func,
-            "GUI",
-            16384,
-            NULL,
-            2,
-            &gui_task_handle,
-            1);
-    // }
+    // Create GUI Task, pinned to Core 1
+    xTaskCreatePinnedToCore(
+        gui_func,
+        "GUI",
+        16384,
+        NULL,
+        2,
+        &gui_task_handle,
+        1);
 
     vTaskDelete(NULL);
 }

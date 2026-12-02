@@ -28,12 +28,11 @@ private:
 
 public:
     esp_err_t init();
-    esp_err_t deep_sleep_init();
     
     uint32_t get_screen_timeout();
     uint32_t get_brightness_percentage();
     esp_err_t set_user_defined_options(int brightness_percent);
     bool is_touch_disabled();
     esp_err_t handle_ble_event(uint32_t events);
-    esp_err_t handle_events(uint32_t events);
+    esp_err_t handle_gui_events(uint32_t events);
 };

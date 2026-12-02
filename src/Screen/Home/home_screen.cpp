@@ -29,59 +29,6 @@ esp_err_t HomeScreen::on_enter()
     return ESP_OK;
 }
 
-void HomeScreen::create_deep_sleep_screen()
-{
-    gfx->fillScreen(RGB565_BLACK);
-    gfx->setTextSize(4);
-    gfx->setTextColor(0xFFFF);
-
-    RTC_DateTime datetime = rtc_manager.get_current_datetime();
-
-    {
-        gfx->setCursor(180, 120);
-        gfx->printf(
-            (std::to_string(battery_manager.get_battery_percentage()) + "%%").c_str());
-    }
-
-    {
-        uint8_t day_of_week = datetime.getWeek();
-        if (day_of_week < 0 || day_of_week > 6) 
-        {
-            day_of_week = 0;
-        }
-
-        gfx->setCursor(130, 200);
-        gfx->printf(days[day_of_week]);
-    }
-
-    {
-        int hour = datetime.getHour();
-
-        gfx->setCursor(100, 250);
-        gfx->printf(
-            "%02d : %02d %s",
-            hour > 12 ? hour - 12 : (hour == 0 ? 12 : hour),
-            datetime.getMinute(),
-            hour >= 12 ? "PM" : "AM"
-        );
-    }
-
-    {
-        int month = datetime.getMonth();
-        if (month < 1 || month > 12) {
-            month = 1;
-        }
-
-        gfx->setCursor(50, 300);
-        gfx->printf(
-            "%02d - %s - %04d", 
-            datetime.getDay(), 
-            months[month - 1], 
-            datetime.getYear()
-        );
-    }    
-}
-
 const lv_image_dsc_t *HomeScreen::get_battery_icon(bool charging, int percent)
 {
     if (charging)

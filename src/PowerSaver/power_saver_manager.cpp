@@ -20,15 +20,6 @@ esp_err_t PowerSaverManager::init()
     return ESP_OK;
 }
 
-esp_err_t PowerSaverManager::deep_sleep_init()
-{
-    current_screen_timeout_ = 5000; // set screen timeout to 5 sec
-    display_manager.set_brightness(40);
-    is_touch_disabled_ = true;
-
-    return ESP_OK;
-}
-
 void PowerSaverManager::clear_user_defined_options()
 {
     user_defined_option.is_manual_override = false;
@@ -203,7 +194,7 @@ esp_err_t PowerSaverManager::handle_ble_event(uint32_t events)
     return ESP_OK;
 }
 
-esp_err_t PowerSaverManager::handle_events(uint32_t events)
+esp_err_t PowerSaverManager::handle_gui_events(uint32_t events)
 {
     if ((events & BAT_PERCENT_CHG_EVENT) and !display_manager.is_sleeping())
     {
@@ -222,15 +213,15 @@ esp_err_t PowerSaverManager::handle_events(uint32_t events)
         }
     }
 
-    // if(events & TOUCH_DISABLED_EVENT)
-    // {
-    //     is_touch_disabled_ = true;
-    // }
+    if(events & TOUCH_DISABLED_EVENT)
+    {
+        is_touch_disabled_ = true;
+    }
 
-    // if(events & TOUCH_ENABLED_EVENT)
-    // {
-    //     is_touch_disabled_ = false;
-    // }
+    if(events & TOUCH_ENABLED_EVENT)
+    {
+        is_touch_disabled_ = false;
+    }
 
     return ESP_OK;
 }

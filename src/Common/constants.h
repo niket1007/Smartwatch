@@ -80,13 +80,11 @@ constexpr uint32_t BATTERY_WAKE_EVENT = 1U << 10;
 // WIFI
 constexpr uint32_t WIFI_SAVE_CRED_EVENT = 1U << 11;
 
-// DEEP SLEEP
-constexpr uint32_t DEEP_SLEEP_INIT = 1U << 12;
+// POWER
 constexpr uint32_t POWER_RESET_EVENT = 1U << 13;
 
 // ---------------------- Timeout -----------------
 constexpr uint32_t UPDATE_TIME_TIMER = 3000; //3 sec
 
 // ----------------------- Battery Threshold -----------
-constexpr uint32_t BLE_INIT_BAT_PERCENT = 20;
-constexpr uint32_t DEEP_SLEEP_BAT_PERCENT = 20;
+constexpr uint32_t LOW_BATTERY_PERCENT = 20;

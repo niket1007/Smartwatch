@@ -24,27 +24,7 @@ esp_err_t SettingsScreen::handle_events(uint32_t events)
 {
     if (events & (SWIPE_LEFT_EVENT | SWIPE_RIGHT_EVENT))
     {
-        if(screen_manager.get_current_screen_id() == SCREEN_ID_SETTINGS)
-        {
-            if (events & SWIPE_LEFT_EVENT | SWIPE_RIGHT_EVENT)
-            {
-                return screen_manager.change_screen(SCREEN_ID_SETTINGS_TWO);
-            }
-        }
-
-        if(screen_manager.get_current_screen_id() == SCREEN_ID_SETTINGS_TWO)
-        {
-            if (events & SWIPE_RIGHT_EVENT)
-            {
-                return screen_manager.change_screen(SCREEN_ID_SETTINGS);
-            }
-
-            if (events & SWIPE_LEFT_EVENT)
-            {
-                // Menu Screen 2
-                return screen_manager.change_screen(SCREEN_ID_MENU);
-            }
-        }
+        return screen_manager.change_screen(SCREEN_ID_MENU);
     }
 
     if (events & SETTINGS_OPTION_CLICKED_EVENT)

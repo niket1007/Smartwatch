@@ -22,14 +22,13 @@ enum ScreensEnum {
     SCREEN_ID_ALARM = 9,
     SCREEN_ID_CALENDAR = 10,
     SCREEN_ID_SETTINGS = 11,
-    SCREEN_ID_SETTINGS_TWO = 12,
-    SCREEN_ID_INFO = 13,
-    SCREEN_ID_BRIGHTNESS = 14,
-    SCREEN_ID_BLUETOOTH = 15,
-    SCREEN_ID_WIFI = 16,
-    SCREEN_ID_DEVELOPER = 17,
-    SCREEN_ID_STOPWATCH = 18,
-    _SCREEN_ID_LAST = 18
+    SCREEN_ID_INFO = 12,
+    SCREEN_ID_BRIGHTNESS = 13,
+    SCREEN_ID_BLUETOOTH = 14,
+    SCREEN_ID_WIFI = 15,
+    SCREEN_ID_DEVELOPER = 16,
+    SCREEN_ID_STOPWATCH = 17,
+    _SCREEN_ID_LAST = 17
 };
 
 typedef struct _objects_t {
@@ -44,7 +43,6 @@ typedef struct _objects_t {
     lv_obj_t *alarm;
     lv_obj_t *calendar;
     lv_obj_t *settings;
-    lv_obj_t *settings_two;
     lv_obj_t *info;
     lv_obj_t *brightness;
     lv_obj_t *bluetooth;
@@ -145,24 +143,21 @@ typedef struct _objects_t {
     lv_obj_t *obj29;
     lv_obj_t *obj30;
     lv_obj_t *obj31;
-    lv_obj_t *settings_two_pc;
-    lv_obj_t *power_reset_button;
+    lv_obj_t *power_reset_button_1;
     lv_obj_t *obj32;
-    lv_obj_t *deep_sleep_button;
-    lv_obj_t *obj33;
     lv_obj_t *info_pc;
+    lv_obj_t *obj33;
     lv_obj_t *obj34;
     lv_obj_t *obj35;
     lv_obj_t *obj36;
     lv_obj_t *obj37;
     lv_obj_t *obj38;
-    lv_obj_t *obj39;
     lv_obj_t *brightness_pc;
     lv_obj_t *brightness_slider;
     lv_obj_t *brightness_percent_label;
     lv_obj_t *bluetooth_pc;
+    lv_obj_t *obj39;
     lv_obj_t *obj40;
-    lv_obj_t *obj41;
     lv_obj_t *ble_device_name;
     lv_obj_t *ble_toggle_button;
     lv_obj_t *wifi_pc;
@@ -172,18 +167,18 @@ typedef struct _objects_t {
     lv_obj_t *wifi_keyboard;
     lv_obj_t *wifi_save_cred_button;
     lv_obj_t *developer_pc;
+    lv_obj_t *obj41;
     lv_obj_t *obj42;
-    lv_obj_t *obj43;
     lv_obj_t *wifi_dev_status_label;
-    lv_obj_t *obj44;
+    lv_obj_t *obj43;
     lv_obj_t *rtc_dev_status_label;
-    lv_obj_t *obj45;
+    lv_obj_t *obj44;
     lv_obj_t *ble_init_dev_status_label;
-    lv_obj_t *obj46;
+    lv_obj_t *obj45;
     lv_obj_t *battery_dev_status_label;
-    lv_obj_t *obj47;
+    lv_obj_t *obj46;
     lv_obj_t *ls_dev_status_label;
-    lv_obj_t *obj48;
+    lv_obj_t *obj47;
     lv_obj_t *ble_deinit_dev_status_label;
     lv_obj_t *stopwatch_pc;
     lv_obj_t *hh_label;
@@ -194,7 +189,7 @@ typedef struct _objects_t {
     lv_obj_t *play_pause_button;
     lv_obj_t *play_pause_label;
     lv_obj_t *reset_button;
-    lv_obj_t *obj49;
+    lv_obj_t *obj48;
 } objects_t;
 
 extern objects_t objects;
@@ -231,9 +226,6 @@ void tick_screen_calendar();
 
 void create_screen_settings();
 void tick_screen_settings();
-
-void create_screen_settings_two();
-void tick_screen_settings_two();
 
 void create_screen_info();
 void tick_screen_info();

@@ -1,71 +1,6 @@
-#include "sleep_mode_manager.h"
+#include "boot_manager.h"
 #include "Common/globals.h"
 #include "esp_sleep.h"
-
-Modes SleepModeManager::identify_mode()
-{
-    log_init(115200);
-    delay(1000);
-
-    log_debug("Booting NSW...");
-
-    Wire.begin(IIC_SDA, IIC_SCL);
-    Wire.setClock(100000);
-
-    esp_err_t ret = battery_manager.init();
-    if (ret != ESP_OK)
-    {
-        log_error(
-            "Battery manager initialization failed: %s",
-            esp_err_to_name(ret));
-        
-        return Modes::DEEP_SLEEP;
-    }
-
-    delay(100);
-
-    battery_manager.refresh();
-
-    int batt = battery_manager.get_battery_percentage();
-
-    return batt > DEEP_SLEEP_BAT_PERCENT ? Modes::LIGHT_SLEEP : Modes::DEEP_SLEEP;
-}
-
-void SleepModeManager::deep_sleep_init()
-{
-    i2c_mutex = xSemaphoreCreateMutex();
-
-    if (!gfx->begin())
-    {
-        log_error("Screen init failed!");
-    }
-
-    rtc_manager.init();
-
-    power_saver_manager.deep_sleep_init();
-
-    screen_manager.create_deep_sleep_screen();
-
-    delay(power_saver_manager.get_screen_timeout());
-
-    pinMode(BOOT_BUTTON_PIN, INPUT_PULLUP);
-
-    esp_err_t ret = esp_sleep_enable_ext0_wakeup(GPIO_NUM_0, 0);
-    if (ret != ESP_OK)
-    {
-        log_error(
-            "Failed to configure GPIO wake: %s", esp_err_to_name(ret));
-    }
-
-    if(!display_manager.is_sleeping())
-    {
-        display_manager.sleep();
-    }
-
-    log_flush();
-
-    esp_deep_sleep_start();
-}
 
 static void IRAM_ATTR bootButtonISR()
 {
@@ -93,8 +28,28 @@ static void IRAM_ATTR bootButtonISR()
     last_interrupt_time = interrupt_time;
 }
 
-void SleepModeManager::light_sleep_init(std::unique_ptr<Arduino_IIC>& FT3168)
+void BootManager::init(std::unique_ptr<Arduino_IIC>& FT3168)
 {
+    log_init(115200);
+    delay(1000);
+
+    log_debug("Booting NSW...");
+
+    Wire.begin(IIC_SDA, IIC_SCL);
+    Wire.setClock(100000);
+
+    esp_err_t ret = battery_manager.init();
+    if (ret != ESP_OK)
+    {
+        log_error(
+            "Battery manager initialization failed: %s",
+            esp_err_to_name(ret));
+    }
+
+    delay(100);
+
+    battery_manager.refresh();
+
     // Configure physical BOOT button (GPIO0) as input with pullup and interrupt
     pinMode(BOOT_BUTTON_PIN, INPUT_PULLUP);
     attachInterrupt(digitalPinToInterrupt(BOOT_BUTTON_PIN), bootButtonISR, FALLING);

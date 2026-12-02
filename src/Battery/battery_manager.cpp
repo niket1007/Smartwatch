@@ -80,13 +80,13 @@ esp_err_t BatteryManager::refresh()
             {
                 uint32_t event = 0;
                 
-                if (current_batt_percentage_ <= DEEP_SLEEP_BAT_PERCENT)
+                if (current_batt_percentage_ > LOW_BATTERY_PERCENT)
                 {
-                    event = DEEP_SLEEP_INIT;
+                    event = BLUETOOTH_INIT_EVENT & TOUCH_ENABLED_EVENT;
                 }
-                else if (current_batt_percentage_ > BLE_INIT_BAT_PERCENT) 
+                else 
                 {
-                    event = BLUETOOTH_INIT_EVENT;
+                    event = BLUETOOTH_DEINIT_EVENT & TOUCH_DISABLED_EVENT;
                 }
 
                 if (event != 0)

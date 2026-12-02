@@ -17,7 +17,6 @@ extern void action_wifi_password_text_area_click(lv_event_t * e);
 extern void action_settings_click_func(lv_event_t * e);
 extern void action_save_wifi_creds(lv_event_t * e);
 extern void action_brightness_change_event(lv_event_t * e);
-extern void action_start_stop_countdown(lv_event_t * e);
 extern void action_stopwatch_play_paused_clicked(lv_event_t * e);
 extern void action_stopwatch_reset_clicked(lv_event_t * e);
 

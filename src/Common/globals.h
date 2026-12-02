@@ -21,7 +21,7 @@
 #include "logs.h"
 
 // Managers
-#include "SleepMode/sleep_mode_manager.h"
+#include "Boot/boot_manager.h"
 #include "Battery/battery_manager.h"
 #include "LVGL/lvgl_manager.h"
 #include "WiFi/wifi_manager.h"
@@ -50,7 +50,7 @@ extern bool light_sleep_enable;
 
 extern bool lvgl_get_touch(int16_t &x, int16_t &y);
 
-extern SleepModeManager sleep_mode_manager;
+extern BootManager boot_manager;
 extern BatteryManager battery_manager;
 extern WifiManager wifi_manager;
 extern RTCManager rtc_manager;

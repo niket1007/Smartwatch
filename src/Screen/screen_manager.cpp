@@ -40,7 +40,7 @@ MenuScreen *ScreenManager::get_current_menu_screen()
 
 SettingsScreen *ScreenManager::get_current_settings_screen()
 {
-    if (current_screen_id != SCREEN_ID_SETTINGS and current_screen_id != SCREEN_ID_SETTINGS_TWO)
+    if (current_screen_id != SCREEN_ID_SETTINGS)
     {
         return nullptr;
     }
@@ -55,12 +55,6 @@ esp_err_t ScreenManager::init()
     log_debug("EEZ Home Screen initialized");
 
     return ESP_OK;
-}
-
-void ScreenManager::create_deep_sleep_screen()
-{
-    HomeScreen home_screen;
-    home_screen.create_deep_sleep_screen();
 }
 
 Screen *ScreenManager::get_screen_instance(int id)
@@ -100,7 +94,6 @@ Screen *ScreenManager::get_screen_instance(int id)
         return new MusicScreen();
     }
     case SCREEN_ID_SETTINGS:
-    case SCREEN_ID_SETTINGS_TWO:
     {
         return new SettingsScreen();
     }
