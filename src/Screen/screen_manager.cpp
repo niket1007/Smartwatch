@@ -196,35 +196,6 @@ esp_err_t ScreenManager::change_screen(int new_screen_id)
     return err;
 }
 
-esp_err_t ScreenManager::navigate(int direction)
-{
-    int next_screen = current_screen_id;
-
-    if ((direction == SWIPE_LEFT_EVENT) || (direction == SWIPE_RIGHT_EVENT))
-    {
-        switch (current_screen_id)
-        {
-        case SCREEN_ID_HOME:
-            next_screen = SCREEN_ID_MENU;
-            break;
-
-        case SCREEN_ID_MENU:
-            next_screen = SCREEN_ID_HOME;
-            break;
-
-        default:
-            return ESP_ERR_INVALID_STATE;
-        }
-    }
-
-    if (next_screen == current_screen_id)
-    {
-        return ESP_OK;
-    }
-
-    return change_screen(next_screen);
-}
-
 esp_err_t ScreenManager::handle_events(uint32_t events)
 {
     if ((events & BACK_TO_HOME_EVENT) and
@@ -233,17 +204,11 @@ esp_err_t ScreenManager::handle_events(uint32_t events)
         return change_screen(SCREEN_ID_HOME);
     }
 
-    if (current_screen_id >= SCREEN_ID_HOME and current_screen_id <= SCREEN_ID_MENU)
+    if ((current_screen_id == SCREEN_ID_HOME or current_screen_id == SCREEN_ID_MENU) and
+        (events & (SWIPE_LEFT_EVENT | SWIPE_RIGHT_EVENT)))
     {
-        if (events & SWIPE_LEFT_EVENT)
-        {
-            return navigate(SWIPE_LEFT_EVENT);
-        }
-
-        if (events & SWIPE_RIGHT_EVENT)
-        {
-            return navigate(SWIPE_RIGHT_EVENT);
-        }
+        return change_screen(
+            current_screen_id == SCREEN_ID_HOME ? SCREEN_ID_MENU : SCREEN_ID_HOME);
     }
 
     if ((events & BLE_STATUS_EVENT) and (current_screen_id != SCREEN_ID_BLE_STATUS))

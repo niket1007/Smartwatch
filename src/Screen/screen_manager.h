@@ -13,7 +13,6 @@ private:
     bool transition_running_ = false;
 
     Screen *get_screen_instance(int id);
-    esp_err_t navigate(int direction);
 
 public:
     esp_err_t init();
