@@ -9,3 +9,4 @@ void handle_weather_notification(JsonDocument* json);
 void handle_music_notification(JsonDocument* json);
 
 JsonDocument make_call_action(const char* action);
+JsonDocument make_weather_payload();

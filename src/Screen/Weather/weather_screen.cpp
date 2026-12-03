@@ -38,7 +38,10 @@ esp_err_t WeatherScreen::update_screen()
     lv_label_set_text(objects.weather_type_label, weather.condition_text.c_str());
     lv_label_set_text(objects.wloc_label, (" " + weather.loc).c_str());
 
-    lv_obj_remove_state(objects.wrefresh_button, LV_STATE_DISABLED);
+    if (bluetooth_manager.get_ble_status() == BLE_STATUS::PAIRED)
+        lv_obj_remove_state(objects.wrefresh_button, LV_STATE_DISABLED);
+    else
+        lv_obj_add_state(objects.wrefresh_button, LV_STATE_DISABLED);
 
     return ESP_OK;
 }
@@ -70,6 +73,6 @@ void action_weather_refresh_clicked(lv_event_t *e)
     {
         lv_obj_add_state(objects.wrefresh_button, LV_STATE_DISABLED);
 
-        xTaskNotify(background_task_handle, INIT_WEATHER_FETCH_EVENT,eSetBits);
+        xTaskNotify(background_task_handle, INIT_WEATHER_FETCH_EVENT, eSetBits);
     }
 }

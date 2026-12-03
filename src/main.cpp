@@ -127,7 +127,6 @@ void background_func(void *pvParameters)
                 }
             }
 
-            
             power_saver_manager.handle_bg_event(events);
             bluetooth_manager.handle_events(events);
         }

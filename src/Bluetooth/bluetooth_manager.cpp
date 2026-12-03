@@ -349,7 +349,9 @@ esp_err_t BluetoothManager::deinit()
 }
 
 esp_err_t BluetoothManager::handle_events(uint32_t events)
-{
+{   
+    esp_err_t ret = ESP_OK;
+
     if (!is_initialised)
     {
         return ESP_ERR_INVALID_STATE;
@@ -357,13 +359,19 @@ esp_err_t BluetoothManager::handle_events(uint32_t events)
 
     if (events & ACCEPT_CALL_EVENT)
     {
-        return send_to_phone(make_call_action("ACCEPT"));
+        ret = send_to_phone(make_call_action("ACCEPT"));
     }
 
     if (events & REJECT_CALL_EVENT)
     {
-        return send_to_phone(make_call_action("REJECT"));
+        ret = send_to_phone(make_call_action("REJECT"));
     }
-    return ESP_OK;
+
+    if (events & INIT_WEATHER_FETCH_EVENT)
+    {
+        ret = send_to_phone(make_weather_payload());
+    }
+    
+    return ret;
 }
 
