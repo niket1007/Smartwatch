@@ -242,7 +242,7 @@ void gui_func(void *pvParameters)
 // ==========================================================
 void setup()
 {
-    boot_manager.init(FT3168);
+    boot_init(FT3168);
 
     // Create Background Sensor Monitoring Task, pinned to Core 0
     xTaskCreatePinnedToCore(

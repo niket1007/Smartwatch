@@ -30,7 +30,7 @@ static void IRAM_ATTR bootButtonISR()
     last_interrupt_time = interrupt_time;
 }
 
-void BootManager::init(std::unique_ptr<Arduino_IIC>& FT3168)
+void boot_init(std::unique_ptr<Arduino_IIC>& FT3168)
 {
     log_init(115200);
     delay(1000);

@@ -10,7 +10,6 @@ TaskHandle_t background_task_handle = nullptr;
 
 bool light_sleep_enable = true;
 
-BootManager boot_manager;
 BatteryManager battery_manager;
 WifiManager wifi_manager;
 RTCManager rtc_manager;

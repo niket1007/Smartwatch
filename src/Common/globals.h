@@ -50,7 +50,6 @@ extern bool light_sleep_enable;
 
 extern bool lvgl_get_touch(int16_t &x, int16_t &y);
 
-extern BootManager boot_manager;
 extern BatteryManager battery_manager;
 extern WifiManager wifi_manager;
 extern RTCManager rtc_manager;
