@@ -11,27 +11,6 @@ void DisplayManager::set_brightness(uint32_t brightness_percent) {
     gfx->setBrightness(brightness_val);
 }
 
-bool DisplayManager::touch_monitor()
-{
-    if (FT3168 == nullptr)
-    {
-        return false;
-    }
-
-    if (xSemaphoreTake(i2c_mutex, pdMS_TO_TICKS(20)) != pdTRUE)
-    {
-        return false;
-    }
-
-    const bool ok = FT3168->IIC_Write_Device_State(
-        FT3168->Arduino_IIC_Touch::Device::TOUCH_POWER_MODE,
-        FT3168->Arduino_IIC_Touch::Device_Mode::TOUCH_POWER_MONITOR);
-
-    xSemaphoreGive(i2c_mutex);
-
-    return ok;
-}
-
 esp_err_t DisplayManager::sleep()
 {
     if (current_sleep_status) return ESP_OK;
@@ -86,15 +65,6 @@ esp_err_t DisplayManager::wake()
     bus->beginWrite();
     bus->writeCommand(0x29); // Amoled Display On
     bus->endWrite();
-
-    if (!touch_monitor())
-    {
-        log_warning("[TOUCH] Failed to return to MONITOR");
-    }
-    else
-    {
-        log_debug("[TOUCH] MONITOR");
-    }
 
     set_brightness(power_saver_manager.get_brightness_percentage());
     

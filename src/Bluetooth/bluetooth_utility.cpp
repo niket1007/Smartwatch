@@ -40,3 +40,13 @@ void handle_call_notification(JsonDocument* json)
         xTaskNotify(gui_task_handle, SCREEN_ON_EVENT | CALL_SCREEN_EVENT, eSetBits);
     }
 }
+
+
+JsonDocument make_call_action(const char* action)
+{
+    JsonDocument json_doc;
+    json_doc["t"] = "call";
+    json_doc["n"] = action;
+
+    return json_doc;
+}

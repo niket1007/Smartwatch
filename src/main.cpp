@@ -97,23 +97,15 @@ void background_func(void *pvParameters)
         log_error("Failed to deinit wifi");
     }
 
-    ret = power_saver_manager.handle_bg_event(BLUETOOTH_INIT_EVENT);
-    if (ret != ESP_OK)
-    {
-        log_error("Failed to init ble");
-    }
-
     while (1)
     {
-        
-        battery_manager.refresh();
 
         uint32_t events = 0;
-        bool notified = xTaskNotifyWait(
+        xTaskNotifyWait(
             0, UINT32_MAX, &events,
             display_manager.is_sleeping() ? pdMS_TO_TICKS(120000) : pdMS_TO_TICKS(2000));
 
-        if (notified)
+        if (events != 0)
         {
 
             if (events & POWER_RESET_EVENT)
@@ -143,6 +135,8 @@ void background_func(void *pvParameters)
         // {
         //     esp_pm_dump_locks(stdout);
         // }
+
+        battery_manager.refresh();
 
         now = millis();
 

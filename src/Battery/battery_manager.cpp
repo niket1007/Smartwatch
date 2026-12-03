@@ -21,7 +21,7 @@ esp_err_t BatteryManager::init()
 
         power.disableTSPinMeasure();
         power.enableBattDetection();
-        // power.enableBattVoltageMeasure();
+        power.enableBattVoltageMeasure();
         // power.enableVbusVoltageMeasure();
         power.enableGauge();
 
@@ -41,7 +41,6 @@ esp_err_t BatteryManager::init()
         power.disableButtonBatteryCharge(); // no backup cell fitted
         power.disableTemperatureMeasure();
         power.disableSystemVoltageMeasure();
-        power.disableBattVoltageMeasure();
         power.disableVbusVoltageMeasure();
 
         delay(50);
@@ -57,13 +56,14 @@ esp_err_t BatteryManager::init()
 
 void BatteryManager::reset()
 {
-    power.resetGauge();
-    delay(10);
     power.reset();
 }
 
 esp_err_t BatteryManager::refresh()
 {
+    log_debug(
+        "isbatteryconnect() : %d", power.isBatteryConnect());
+
     if (power.isBatteryConnect())
     {
         int battery_percentage_ = power.getBatteryPercent();
@@ -72,6 +72,9 @@ esp_err_t BatteryManager::refresh()
 
         if (battery_percentage_ > 100)
             battery_percentage_ = 100;
+
+        log_debug(
+            "battery percentage : %d", battery_percentage_);
 
         if (battery_percentage_ != current_batt_percentage_)
         {
@@ -82,15 +85,20 @@ esp_err_t BatteryManager::refresh()
                 xTaskNotify(gui_task_handle, BAT_PERCENT_CHG_EVENT, eSetBits);
             }
 
-            if(background_task_handle != nullptr)
+            if (background_task_handle != nullptr)
             {
                 uint32_t events = 0;
 
-                if (current_batt_percentage_ <= 20)
+                log_debug(
+                    "Bat low check: %d and %d and %d",
+                    current_batt_percentage_ <= LOW_BATTERY_PERCENT,
+                    current_batt_percentage_, LOW_BATTERY_PERCENT);
+
+                if (current_batt_percentage_ <= LOW_BATTERY_PERCENT)
                 {
                     events = BLUETOOTH_DEINIT_EVENT | TOUCH_DISABLED_EVENT;
                 }
-                else if (current_batt_percentage_ > 20)
+                else if (current_batt_percentage_ > LOW_BATTERY_PERCENT)
                 {
                     events = BLUETOOTH_INIT_EVENT | TOUCH_ENABLED_EVENT;
                 }

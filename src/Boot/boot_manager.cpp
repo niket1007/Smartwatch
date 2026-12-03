@@ -50,8 +50,6 @@ void boot_init(std::unique_ptr<Arduino_IIC>& FT3168)
 
     delay(100);
 
-    battery_manager.refresh();
-
     // Configure physical BOOT button (GPIO0) as input with pullup and interrupt
     pinMode(BOOT_BUTTON_PIN, INPUT_PULLUP);
     attachInterrupt(digitalPinToInterrupt(BOOT_BUTTON_PIN), bootButtonISR, FALLING);

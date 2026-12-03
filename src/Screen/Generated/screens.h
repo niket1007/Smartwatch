@@ -159,6 +159,7 @@ typedef struct _objects_t {
     lv_obj_t *brightness_percent_label;
     lv_obj_t *bluetooth_pc;
     lv_obj_t *obj39;
+    lv_obj_t *ble_status_label;
     lv_obj_t *obj40;
     lv_obj_t *ble_device_name;
     lv_obj_t *ble_toggle_button;

@@ -226,7 +226,7 @@ esp_err_t BluetoothManager::init()
         return ESP_FAIL;
     }
 
-    pServer->setCallbacks(&server_callbacks);
+    pServer->setCallbacks(&server_callbacks, false); // static object: NimBLE must not delete it
 
     NimBLEService* pService = pServer->createService(BLE_SERVICE_UUID);
     if (pService == nullptr)
@@ -357,18 +357,12 @@ esp_err_t BluetoothManager::handle_events(uint32_t events)
 
     if (events & ACCEPT_CALL_EVENT)
     {
-        JsonDocument json_doc;
-        json_doc["t"] = "call";
-        json_doc["n"] = "ACCEPT";
-        return send_to_phone(json_doc);
+        return send_to_phone(make_call_action("ACCEPT"));
     }
 
     if (events & REJECT_CALL_EVENT)
     {
-        JsonDocument json_doc;
-        json_doc["t"] = "call";
-        json_doc["n"] = "REJECT";
-        return send_to_phone(json_doc);
+        return send_to_phone(make_call_action("REJECT"));
     }
     return ESP_OK;
 }
