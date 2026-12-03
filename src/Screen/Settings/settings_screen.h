@@ -4,14 +4,9 @@
 #include <string>
 
 class SettingsScreen : public Screen
-{  
-private:
-    int selected_option_id;
-
+{
 public:
     ~SettingsScreen() = default;
-
-    void set_selected_option_id(int id);
 
     esp_err_t on_enter() override;
     esp_err_t on_exit() override;

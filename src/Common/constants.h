@@ -23,9 +23,6 @@ constexpr uint32_t SINGLE_TAP_EVENT = 1U << 5;
 constexpr uint32_t BLE_STATUS_EVENT = 1U << 6;
 constexpr uint32_t CALL_SCREEN_EVENT = 1U << 7;
 
-// MENU SCREEN
-constexpr uint32_t MENU_OPTION_CLICKED_EVENT = 1U << 8;
-
 // WEATHER SCREEN
 constexpr uint32_t WEATHER_UI_UPDATE_EVENT = 1U << 9;
 
@@ -43,9 +40,6 @@ constexpr uint32_t BOOT_BUTTON_CLICK_EVENT = 1U << 14;
 // TOUCH
 constexpr uint32_t TOUCH_DISABLED_EVENT = 1U << 15;
 constexpr uint32_t TOUCH_ENABLED_EVENT = 1U << 16;
-
-// SETTINGS
-constexpr uint32_t SETTINGS_OPTION_CLICKED_EVENT = 1U << 17;
 
 // WIFI
 constexpr uint32_t WIFI_CRED_STORED_EVENT = 1U << 18;

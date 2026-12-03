@@ -29,26 +29,6 @@
 
 static constexpr const char *TAG = "SCREEN_MANAGER";
 
-MenuScreen *ScreenManager::get_current_menu_screen()
-{
-    if (current_screen_id != SCREEN_ID_MENU)
-    {
-        return nullptr;
-    }
-
-    return static_cast<MenuScreen *>(current_screen);
-}
-
-SettingsScreen *ScreenManager::get_current_settings_screen()
-{
-    if (current_screen_id != SCREEN_ID_SETTINGS)
-    {
-        return nullptr;
-    }
-
-    return static_cast<SettingsScreen *>(current_screen);
-}
-
 esp_err_t ScreenManager::init()
 {
     create_screens();

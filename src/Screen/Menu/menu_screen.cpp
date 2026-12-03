@@ -3,7 +3,23 @@
 #include "Screen/Generated/actions.h"
 #include "Common/globals.h"
 
+#include <iterator>
+
 static constexpr const char *TAG = "MENU_SCREEN";
+
+// Index = icon id passed as user_data on each menu button in EEZ (screens.c).
+static constexpr int MENU_TARGETS[] = {
+    SCREEN_ID_MENU,         // 0: unused
+    SCREEN_ID_NOTIFICATION, // 1
+    SCREEN_ID_WEATHER,      // 2
+    SCREEN_ID_CALENDAR,     // 3
+    SCREEN_ID_NAVIGATION,   // 4
+    SCREEN_ID_ALARM,        // 5
+    SCREEN_ID_STOPWATCH,    // 6
+    SCREEN_ID_MUSIC,        // 7
+    SCREEN_ID_SETTINGS,     // 8
+    SCREEN_ID_INFO,         // 9
+};
 
 esp_err_t MenuScreen::on_enter()
 {
@@ -16,72 +32,9 @@ esp_err_t MenuScreen::on_exit()
     return ESP_OK;
 }
 
-void MenuScreen::set_selected_option_id(int id)
-{
-    selected_option_id = id;
-}
-
-int MenuScreen::get_selected_option_id()
-{
-    return selected_option_id;
-}
-
 esp_err_t MenuScreen::handle_events(uint32_t events)
 {
-    if(events & MENU_OPTION_CLICKED_EVENT)
-    {
-        int id = get_selected_option_id();
-        int screen_id = SCREEN_ID_MENU;
-        switch(id)
-        {
-            case 1:
-            {
-                screen_id = SCREEN_ID_NOTIFICATION;
-                break;
-            }
-            case 2:
-            {
-                screen_id = SCREEN_ID_WEATHER;
-                break;
-            }
-            case 3:
-            {
-                screen_id = SCREEN_ID_CALENDAR;
-                break;
-            }
-            case 4:
-            {
-                screen_id = SCREEN_ID_NAVIGATION;
-                break;
-            }
-            case 5:
-            {
-                screen_id = SCREEN_ID_ALARM;
-                break;
-            }
-            case 6:
-            {
-                screen_id = SCREEN_ID_STOPWATCH;
-                break;
-            }
-            case 7:
-            {
-                screen_id = SCREEN_ID_MUSIC;
-                break;
-            }
-            case 8:
-            {
-                screen_id = SCREEN_ID_SETTINGS;
-                break;
-            }
-            case 9:
-            {
-                screen_id = SCREEN_ID_INFO;
-                break;
-            }
-        }
-        return screen_manager.change_screen(screen_id);
-    }
+    // Swipes are handled by ScreenManager; clicks by action_menu_click_func.
     return ESP_OK;
 }
 
@@ -89,16 +42,8 @@ void action_menu_click_func(lv_event_t *e)
 {
     int icon_id = (int)(intptr_t)lv_event_get_user_data(e);
 
-    MenuScreen *menu_screen = screen_manager.get_current_menu_screen();
-    if(menu_screen == nullptr)
+    if (icon_id > 0 && icon_id < (int)std::size(MENU_TARGETS))
     {
-        return;
+        screen_manager.change_screen(MENU_TARGETS[icon_id]);
     }
-    menu_screen->set_selected_option_id(icon_id);
-
-    if(gui_task_handle != nullptr)
-    {
-        xTaskNotify(gui_task_handle, MENU_OPTION_CLICKED_EVENT, eSetBits);
-    }
-    
 }
