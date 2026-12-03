@@ -10,85 +10,34 @@ static constexpr const char *TAG = "WEATHER_SCREEN";
 
 esp_err_t WeatherScreen::on_enter()
 {
-    std::string temp = std::format("{:.2f}", weather_data.get_temp()) + "°C";
-    lv_label_set_text(objects.temp_label, temp.c_str());
-
-    std::string high = std::format("{:.2f}", weather_data.get_high()) + "°C";
-    lv_label_set_text(objects.high_temp_label, high.c_str());
-
-    std::string low = std::format("{:.2f}", weather_data.get_low()) + "°C";
-    lv_label_set_text(objects.low_temp_label, low.c_str());
-
-    std::string humidity = std::format("{:.2f}", weather_data.get_humidity()) + "%";
-    lv_label_set_text(objects.humidity_label, humidity.c_str());
-
-    std::string wind = std::format("{:.2f}", weather_data.get_wind_speed()) + "\nkm/h";
-    lv_label_set_text(objects.wind_label, wind.c_str());
-
-    std::string rain = std::format("{:.1f}", weather_data.get_rain_percentage()) + "%";
-    lv_label_set_text(objects.rain_chance_label, rain.c_str());
-
-    lv_label_set_text(
-        objects.weather_type_label, weather_data.get_condition_text().c_str());
-
-    lv_label_set_text(
-        objects.wloc_label, ("\uF124 " + weather_data.get_location()).c_str());
-    
-    lv_obj_remove_state(objects.wrefresh_button, LV_STATE_DISABLED);
-
-    return ESP_OK;
+    return update_screen();
 }
 
 esp_err_t WeatherScreen::update_screen()
 {
-    if (weather_data.is_temp_dirty())
-    {
-        std::string temp = std::format("{:.2f}", weather_data.get_temp()) + "°C";
-        lv_label_set_text(objects.temp_label, temp.c_str());
-    }
+    WeatherInfo weather = weather_data.get();
 
-    if (weather_data.is_high_dirty())
-    {
-        std::string high = std::format("{:.2f}", weather_data.get_high()) + "°C";
-        lv_label_set_text(objects.high_temp_label, high.c_str());
-    }
+    std::string temp = std::format("{:.2f}", weather.temp) + "°C";
+    lv_label_set_text(objects.temp_label, temp.c_str());
 
-    if (weather_data.is_low_dirty())
-    {
-        std::string low = std::format("{:.2f}", weather_data.get_low()) + "°C";
-        lv_label_set_text(objects.low_temp_label, low.c_str());
-    }
+    std::string high = std::format("{:.2f}", weather.high) + "°C";
+    lv_label_set_text(objects.high_temp_label, high.c_str());
 
-    if (weather_data.is_humidity_dirty())
-    {
-        std::string humidity = std::format("{:.2f}", weather_data.get_humidity()) + "%";
-        lv_label_set_text(objects.humidity_label, humidity.c_str());
-    }
+    std::string low = std::format("{:.2f}", weather.low) + "°C";
+    lv_label_set_text(objects.low_temp_label, low.c_str());
 
-    if (weather_data.is_wind_dirty())
-    {
-        std::string wind = std::format("{:.2f}", weather_data.get_wind_speed()) + "\nkm/h";
-        lv_label_set_text(objects.wind_label, wind.c_str());
-    }
+    std::string humidity = std::format("{:.2f}", weather.humidity) + "%";
+    lv_label_set_text(objects.humidity_label, humidity.c_str());
 
-    if (weather_data.is_rain_dirty())
-    {
-        std::string rain = std::format("{:.2f}", weather_data.get_rain_percentage()) + "%";
-        lv_label_set_text(objects.rain_chance_label, rain.c_str());
-    }
+    std::string wind = std::format("{:.2f}", weather.wind) + "\nkm/h";
+    lv_label_set_text(objects.wind_label, wind.c_str());
 
-    if (weather_data.is_text_dirty())
-    {
-        lv_label_set_text(
-            objects.weather_type_label, weather_data.get_condition_text().c_str());
-    }
+    std::string rain = std::format("{:.1f}", weather.rain) + "%";
+    lv_label_set_text(objects.rain_chance_label, rain.c_str());
 
-    if (weather_data.is_loc_dirty())
-    {
-        lv_label_set_text(
-            objects.wloc_label, ("\uF124 " + weather_data.get_location()).c_str());
-    }
-    
+    lv_label_set_text(objects.weather_type_label, weather.condition_text.c_str());
+    lv_label_set_text(objects.wloc_label, (" " + weather.loc).c_str());
+
     lv_obj_remove_state(objects.wrefresh_button, LV_STATE_DISABLED);
 
     return ESP_OK;

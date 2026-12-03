@@ -10,32 +10,7 @@ static constexpr const char *TAG = "NAVIGATION_SCREEN";
 
 esp_err_t NavigationScreen::on_enter()
 {
-    {
-        std::string action = nav_data.get_directions();
-
-        lv_label_set_text(
-            objects.direction_label, action.c_str());
-        
-        lv_image_set_src(objects.direction_icon, get_direction_icon(action));
-    }
-
-    {
-        std::string dist = std::to_string(nav_data.get_distance()) + " meter";
-        lv_label_set_text(
-            objects.distance_label, dist.c_str());
-    }
-
-    {
-        lv_label_set_text(
-            objects.direction_instr_label, nav_data.get_instructions().c_str());
-    }
-
-    {
-        lv_label_set_text(
-            objects.eta_label, nav_data.get_eta().c_str());
-    }
-
-    return ESP_OK;
+    return update();
 }
 
 const lv_image_dsc_t *NavigationScreen::get_direction_icon(std::string action)
@@ -116,34 +91,17 @@ const lv_image_dsc_t *NavigationScreen::get_direction_icon(std::string action)
 
 esp_err_t NavigationScreen::update()
 {
-    if (nav_data.is_distance_diirty())
-    {
-        std::string dist = std::to_string(nav_data.get_distance()) + " meter";
-        lv_label_set_text(
-            objects.distance_label, dist.c_str());
-    }
+    NavInfo nav = nav_data.get();
 
-    if (nav_data.is_eta_diirty())
-    {
-        lv_label_set_text(
-            objects.eta_label, nav_data.get_eta().c_str());
-    }
+    lv_label_set_text(objects.direction_label, nav.direction.c_str());
+    lv_image_set_src(objects.direction_icon, get_direction_icon(nav.direction));
 
-    if (nav_data.is_instr_dirty())
-    {
-        lv_label_set_text(
-            objects.direction_instr_label, nav_data.get_instructions().c_str());
-    }
+    std::string dist = std::to_string(nav.distance) + " meter";
+    lv_label_set_text(objects.distance_label, dist.c_str());
 
-    if (nav_data.is_direction_diirty())
-    {
-        std::string action = nav_data.get_directions();
+    lv_label_set_text(objects.direction_instr_label, nav.instructions.c_str());
+    lv_label_set_text(objects.eta_label, nav.eta.c_str());
 
-        lv_label_set_text(
-            objects.direction_label, action.c_str());
-        
-        lv_image_set_src(objects.direction_icon, get_direction_icon(action));
-    }
     return ESP_OK;
 }
 

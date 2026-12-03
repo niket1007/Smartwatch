@@ -9,17 +9,7 @@ static constexpr const char *TAG = "CALL_SCREEN";
 
 esp_err_t CallScreen::on_enter()
 {
-    lv_label_set_text(
-        objects.caller_name, call_data.get_contact_name().c_str());
-
-    lv_label_set_text(
-        objects.phone_number, call_data.get_contact_number().c_str());
-
-    esp_err_t ret = update_icons(call_data.get_contact_status());
-    if(ret != ESP_OK)
-        log_error("CallScreen :: Failed to update call screen icons");
-
-    return ESP_OK;
+    return update_screen();
 }
 
 esp_err_t CallScreen::update_icons(std::string status)
@@ -83,24 +73,14 @@ esp_err_t CallScreen::update_icons(std::string status)
 
 esp_err_t CallScreen::update_screen()
 {
-    if (call_data.is_call_name_dirty())
-    {
-        lv_label_set_text(
-            objects.caller_name, call_data.get_contact_name().c_str());
-    }
-    
-    if (call_data.is_call_number_dirty())
-    {
-        lv_label_set_text(
-            objects.phone_number, call_data.get_contact_number().c_str());
-    }
-    
-    if (call_data.is_call_status_dirty())
-    {
-        esp_err_t ret = update_icons(call_data.get_contact_status());
-        if(ret != ESP_OK)
-            log_error("CallScreen :: Failed to update call screen icons");
-    }
+    CallInfo call = call_data.get();
+
+    lv_label_set_text(objects.caller_name, call.name.c_str());
+    lv_label_set_text(objects.phone_number, call.number.c_str());
+
+    esp_err_t ret = update_icons(call.status);
+    if(ret != ESP_OK)
+        log_error("CallScreen :: Failed to update call screen icons");
 
     return ESP_OK;
 }
