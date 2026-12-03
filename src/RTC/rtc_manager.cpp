@@ -1,7 +1,7 @@
 #include "rtc_manager.h"
 #include "Common/globals.h"
 
-static const char* TAG = "BLUETOOTH_MANAGER";
+static const char* TAG = "RTC_MANAGER";
 
 esp_err_t RTCManager::init() 
 {

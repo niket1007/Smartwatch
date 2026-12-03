@@ -1,26 +1,19 @@
 #pragma once
 
+// Every .cpp that logs must define:  static const char *TAG = "MODULE_NAME";
+// Output: "ERROR [BATTERY_MANAGER] Battery manager initialization failed"
+
 #if DEBUG_BUILD
 
 #define log_init(baud) usb_serial.begin(baud)
 
-#define log_debug(...) do { \
-    usb_serial.printf("DEBUG: "); \
-    usb_serial.printf(__VA_ARGS__); \
-    usb_serial.printf("\n"); \
-} while (0)
+// One printf per line, so logs from different tasks don't interleave.
+#define LOG_LINE(level, fmt, ...) \
+    usb_serial.printf(level " [%s] " fmt "\n", TAG, ##__VA_ARGS__)
 
-#define log_error(...) do { \
-    usb_serial.printf("ERROR: "); \
-    usb_serial.printf(__VA_ARGS__); \
-    usb_serial.printf("\n"); \
-} while (0)
-
-#define log_warning(...) do { \
-    usb_serial.printf("WARNING: "); \
-    usb_serial.printf(__VA_ARGS__); \
-    usb_serial.printf("\n"); \
-} while (0)
+#define log_debug(fmt, ...)   LOG_LINE("DEBUG", fmt, ##__VA_ARGS__)
+#define log_error(fmt, ...)   LOG_LINE("ERROR", fmt, ##__VA_ARGS__)
+#define log_warning(fmt, ...) LOG_LINE("WARNING", fmt, ##__VA_ARGS__)
 
 #define log_flush() usb_serial.flush()
 

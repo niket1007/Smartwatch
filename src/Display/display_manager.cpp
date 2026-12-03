@@ -1,6 +1,8 @@
 #include "display_manager.h"
 #include "Common/globals.h"
 
+static const char *TAG = "DISPLAY_MANAGER";
+
 void DisplayManager::set_brightness(uint32_t brightness_percent) {
     // Send command 0x51 (brightness register) followed by the brightness value
     uint32_t brightness_val = (brightness_percent * 255)/100;

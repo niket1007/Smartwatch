@@ -175,7 +175,7 @@ void gui_func(void *pvParameters)
     esp_err_t ret = screen_manager.load_default_screen();
     if (ret != ESP_OK)
     {
-        log_error("APP_MAIN :: Failed to load home screen");
+        log_error("Failed to load home screen");
     }
 
     display_manager.reset_screen_timeout_timer();

@@ -2,6 +2,8 @@
 #include "Common/globals.h"
 #include "esp_sleep.h"
 
+static const char *TAG = "BOOT_MANAGER";
+
 static void IRAM_ATTR bootButtonISR()
 {
     static unsigned long last_interrupt_time = 0;

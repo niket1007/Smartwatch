@@ -2,6 +2,8 @@
 #include "Common/globals.h"
 #include "Common/Custom_Data/Call/call_data.h"
 
+static const char *TAG = "BLUETOOTH_UTILITY";
+
 void handle_notifications(String payload)
 {
     JsonDocument json_doc;

@@ -80,7 +80,7 @@ esp_err_t CallScreen::update_screen()
 
     esp_err_t ret = update_icons(call.status);
     if(ret != ESP_OK)
-        log_error("CallScreen :: Failed to update call screen icons");
+        log_error("Failed to update call screen icons");
 
     return ESP_OK;
 }
