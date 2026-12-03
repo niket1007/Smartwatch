@@ -42,88 +42,26 @@ Screen *ScreenManager::get_screen_instance(int id)
 {
     switch (id)
     {
-    case SCREEN_ID_HOME:
-    {
-        return new HomeScreen();
+    case SCREEN_ID_HOME:              return new HomeScreen();
+    case SCREEN_ID_MENU:              return new MenuScreen();
+    case SCREEN_ID_NOTIFICATION:      return new NotificationScreen();
+    case SCREEN_ID_WEATHER:           return new WeatherScreen();
+    case SCREEN_ID_CALENDAR:          return new CalendarScreen();
+    case SCREEN_ID_NAVIGATION:        return new NavigationScreen();
+    case SCREEN_ID_ALARM:             return new AlarmScreen();
+    case SCREEN_ID_MUSIC:             return new MusicScreen();
+    case SCREEN_ID_SETTINGS:          return new SettingsScreen();
+    case SCREEN_ID_INFO:              return new InfoScreen();
+    case SCREEN_ID_BLE_STATUS:        return new BleStatusScreen();
+    case SCREEN_ID_CALL:              return new CallScreen();
+    case SCREEN_ID_BLUETOOTH:         return new BluetoothScreen();
+    case SCREEN_ID_WIFI:              return new WifiScreen();
+    case SCREEN_ID_BRIGHTNESS:        return new BrightnessScreen();
+    case SCREEN_ID_DEVELOPER:         return new DeveloperScreen();
+    case SCREEN_ID_STOPWATCH:         return new StopwatchScreen();
+    case SCREEN_ID_NOTIFICATION_SHOW: return new NotificationShowScreen();
+    default:                          return new HomeScreen();
     }
-    case SCREEN_ID_MENU:
-    {
-        return new MenuScreen();
-    }
-    case SCREEN_ID_NOTIFICATION:
-    {
-        return new NotificationScreen();
-    }
-    case SCREEN_ID_WEATHER:
-    {
-        return new WeatherScreen();
-    }
-    case SCREEN_ID_CALENDAR:
-    {
-        return new CalendarScreen();
-    }
-    case SCREEN_ID_NAVIGATION:
-    {
-        return new NavigationScreen();
-    }
-    case SCREEN_ID_ALARM:
-    {
-        return new AlarmScreen();
-    }
-    case SCREEN_ID_MUSIC:
-    {
-        return new MusicScreen();
-    }
-    case SCREEN_ID_SETTINGS:
-    {
-        return new SettingsScreen();
-    }
-    case SCREEN_ID_INFO:
-    {
-        return new InfoScreen();
-    }
-    case SCREEN_ID_BLE_STATUS:
-    {
-        return new BleStatusScreen();
-    }
-    case SCREEN_ID_CALL:
-    {
-        return new CallScreen();
-    }
-    case SCREEN_ID_BLUETOOTH:
-    {
-        return new BluetoothScreen();
-    }
-    case SCREEN_ID_WIFI:
-    {
-        return new WifiScreen();
-    }
-    case SCREEN_ID_BRIGHTNESS:
-    {
-        return new BrightnessScreen();
-    }
-    case SCREEN_ID_DEVELOPER:
-    {
-        return new DeveloperScreen();
-    }
-    case SCREEN_ID_STOPWATCH:
-    {
-        return new StopwatchScreen();
-    }
-    case SCREEN_ID_NOTIFICATION_SHOW:
-    {
-        return new NotificationShowScreen();
-    }
-    default:
-    {
-        return new HomeScreen();
-    }
-    }
-}
-
-int ScreenManager::get_current_screen_id()
-{
-    return current_screen_id;
 }
 
 esp_err_t ScreenManager::load_default_screen()
@@ -232,24 +170,16 @@ void action_gesture_func(lv_event_t *e)
 {
     lv_dir_t dir = lv_indev_get_gesture_dir(lv_indev_active());
 
-    if (dir == LV_DIR_LEFT)
+    uint32_t event = 0;
+    switch (dir)
     {
-        if (gui_task_handle != nullptr)
-        {
-            xTaskNotify(
-                gui_task_handle,
-                SWIPE_LEFT_EVENT,
-                eSetBits);
-        }
+    case LV_DIR_LEFT:  event = SWIPE_LEFT_EVENT;  break;
+    case LV_DIR_RIGHT: event = SWIPE_RIGHT_EVENT; break;
+    default: break;
     }
-    else if (dir == LV_DIR_RIGHT)
+
+    if (event != 0 && gui_task_handle != nullptr)
     {
-        if (gui_task_handle != nullptr)
-        {
-            xTaskNotify(
-                gui_task_handle,
-                SWIPE_RIGHT_EVENT,
-                eSetBits);
-        }
+        xTaskNotify(gui_task_handle, event, eSetBits);
     }
 }

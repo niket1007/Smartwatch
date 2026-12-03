@@ -46,7 +46,6 @@ extern std::unique_ptr<Arduino_IIC> FT3168;
 
 extern esp_pm_lock_handle_t sleep_lock;
 
-extern bool light_sleep_enable;
 
 extern bool lvgl_get_touch(int16_t &x, int16_t &y);
 

@@ -77,19 +77,9 @@ esp_err_t BatteryManager::refresh()
         {
             current_batt_percentage_ = battery_percentage_;
 
-            if (gui_task_handle != nullptr)
+            if (gui_task_handle != nullptr and !display_manager.is_sleeping())
             {
-                uint32_t events = 0;
-
-                if (!display_manager.is_sleeping())
-                {
-                    events |= BAT_PERCENT_CHG_EVENT;
-                }
-
-                if (events != 0)
-                {
-                    xTaskNotify(gui_task_handle, events, eSetBits);
-                }
+                xTaskNotify(gui_task_handle, BAT_PERCENT_CHG_EVENT, eSetBits);
             }
 
             if(background_task_handle != nullptr)

@@ -8,7 +8,6 @@ esp_pm_lock_handle_t sleep_lock = nullptr;
 TaskHandle_t gui_task_handle = nullptr;
 TaskHandle_t background_task_handle = nullptr;
 
-bool light_sleep_enable = true;
 
 BatteryManager battery_manager;
 WifiManager wifi_manager;

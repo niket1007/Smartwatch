@@ -59,7 +59,7 @@ void boot_init(std::unique_ptr<Arduino_IIC>& FT3168)
     esp_pm_config_t pm_config = {
         .max_freq_mhz = 80,
         .min_freq_mhz = 40, 
-        .light_sleep_enable = light_sleep_enable};
+        .light_sleep_enable = LIGHT_SLEEP_ENABLE};
     
     esp_err_t pm_ret = esp_pm_configure(&pm_config);
     if (pm_ret != ESP_OK)

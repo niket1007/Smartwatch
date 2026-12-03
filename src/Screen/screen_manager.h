@@ -19,5 +19,4 @@ public:
     esp_err_t load_default_screen();
     esp_err_t change_screen(int new_screen_id);
     esp_err_t handle_events(uint32_t events);
-    int get_current_screen_id();
 };

@@ -34,7 +34,7 @@ esp_err_t DeveloperScreen::on_enter()
 
     lv_label_set_text(
         objects.ls_dev_status_label, 
-        light_sleep_enable ? "True" : "False"
+        LIGHT_SLEEP_ENABLE ? "True" : "False"
     );
 
     return ESP_OK;
