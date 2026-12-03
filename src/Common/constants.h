@@ -81,7 +81,7 @@ constexpr uint32_t POWER_RESET_EVENT = 1U << 13;
 constexpr uint32_t UPDATE_TIME_TIMER = 3000; //3 sec
 
 // ----------------------- Battery Threshold -----------
-constexpr uint32_t LOW_BATTERY_PERCENT = 20;
+constexpr int LOW_BATTERY_PERCENT = 20;
 // Leave low-battery mode only at LOW_BATTERY_PERCENT + this, so gauge jitter
 // around the threshold doesn't toggle BLE/touch on every flicker.
 constexpr uint32_t LOW_BATTERY_HYSTERESIS = 5;

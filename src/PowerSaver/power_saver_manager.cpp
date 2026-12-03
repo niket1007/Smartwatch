@@ -27,6 +27,15 @@ void PowerSaverManager::clear_user_defined_options()
     user_defined_option.brightness_percentage = 0;
 }
 
+// Battery bands -> display settings. Edit thresholds/values here only.
+BatteryProfile PowerSaverManager::get_battery_profile(int batt) const
+{
+    if (batt >= 70)                      return {70, 15000}; // 15 sec
+    if (batt >= 40)                      return {50, 10000}; // 10 sec
+    if (batt >= LOW_BATTERY_PERCENT) return {30, 10000}; // 10 sec
+    return {20, 5000};                                       // low battery, 5 sec
+}
+
 esp_err_t PowerSaverManager::change_brightness_value(int batt)
 {
     if (xSemaphoreTake(brightness_mutex_, portMAX_DELAY) != pdTRUE)
@@ -34,66 +43,30 @@ esp_err_t PowerSaverManager::change_brightness_value(int batt)
         return ESP_FAIL;
     }
 
-    uint32_t brightness = current_brightness_percentage_;
+    // A manual brightness holds until the battery leaves the band it was set in.
+    // In low battery it is always dropped.
+    bool keep_manual =
+        user_defined_option.is_manual_override &&
+        batt >= LOW_BATTERY_PERCENT &&
+        get_battery_profile(user_defined_option.battery).brightness ==
+            get_battery_profile(batt).brightness;
 
-    if (batt >= 70)
+    uint32_t brightness;
+    if (keep_manual)
     {
-        if (user_defined_option.is_manual_override &&
-            user_defined_option.battery >= 70)
-        {
-            brightness =
-                user_defined_option.brightness_percentage;
-        }
-        else
-        {
-            clear_user_defined_options();
-            brightness = 70;
-        }
-    }
-    else if (batt >= 40 && batt <= 69)
-    {
-        if (user_defined_option.is_manual_override &&
-            user_defined_option.battery >= 40 &&
-            user_defined_option.battery <= 69)
-        {
-            brightness =
-                user_defined_option.brightness_percentage;
-        }
-        else
-        {
-            clear_user_defined_options();
-            brightness = 50;
-        }
-    }
-    else if (batt >= 20 && batt <= 39)
-    {
-        if (user_defined_option.is_manual_override &&
-            user_defined_option.battery >= 20 &&
-            user_defined_option.battery <= 39)
-        {
-            brightness =
-                user_defined_option.brightness_percentage;
-        }
-        else
-        {
-            clear_user_defined_options();
-            brightness = 30;
-        }
+        brightness = user_defined_option.brightness_percentage;
     }
     else
     {
         clear_user_defined_options();
-        brightness = 20;
+        brightness = get_battery_profile(batt).brightness;
     }
 
-    if (current_brightness_percentage_ == brightness)
+    if (current_brightness_percentage_ != brightness)
     {
-        xSemaphoreGive(brightness_mutex_);
-        return ESP_OK;
+        current_brightness_percentage_ = brightness;
+        display_manager.set_brightness(current_brightness_percentage_);
     }
-
-    current_brightness_percentage_ = brightness;
-    display_manager.set_brightness(current_brightness_percentage_);
 
     xSemaphoreGive(brightness_mutex_);
 
@@ -102,25 +75,7 @@ esp_err_t PowerSaverManager::change_brightness_value(int batt)
 
 esp_err_t PowerSaverManager::change_screen_timeout_value(int batt)
 {
-    uint32_t screen_timeout = current_screen_timeout_;
-    if (batt >= 70)
-    {
-        screen_timeout = 15000; // 15 sec
-    }
-    else if (batt > 20 && batt <= 69)
-    {
-        screen_timeout = 10000; // 10 sec
-    }
-    else
-    {
-        screen_timeout = 5000; // 5 sec
-    }
-
-    if (current_screen_timeout_ != screen_timeout)
-    {
-        current_screen_timeout_ = screen_timeout;
-    }
-
+    current_screen_timeout_ = get_battery_profile(batt).screen_timeout_ms;
     return ESP_OK;
 }
 

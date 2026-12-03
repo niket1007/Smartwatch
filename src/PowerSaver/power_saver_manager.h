@@ -12,6 +12,13 @@ struct UserDefined
     bool is_manual_override;
 };
 
+// Display settings for one battery band.
+struct BatteryProfile
+{
+    uint32_t brightness;        // percent
+    uint32_t screen_timeout_ms;
+};
+
 class PowerSaverManager
 {
 private:
@@ -22,6 +29,7 @@ private:
     UserDefined user_defined_option = {0, 0, false};
     SemaphoreHandle_t brightness_mutex_ = nullptr;
 
+    BatteryProfile get_battery_profile(int batt) const;
     esp_err_t change_brightness_value(int batt);
     esp_err_t change_screen_timeout_value(int batt);
     void clear_user_defined_options();
