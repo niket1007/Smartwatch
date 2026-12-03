@@ -21,12 +21,28 @@ esp_err_t BatteryManager::init()
 
         power.disableTSPinMeasure();
         power.enableBattDetection();
-        power.enableBattVoltageMeasure();
-        power.enableVbusVoltageMeasure();
+        // power.enableBattVoltageMeasure();
+        // power.enableVbusVoltageMeasure();
         power.enableGauge();
 
-        power.setALDO2Voltage(3300);
-        power.enableALDO2();
+        // Rails with no load on this board (community schematic trace, issue #6).
+        // DCDC1 (ESP32), ALDO1 (codecs, keeps I2C alive), ALDO2 (panel) stay on.
+        power.disableDC2();
+        power.disableDC3();
+        power.disableDC4();
+        power.disableDC5();
+        power.disableALDO3(); // vibration motor, not fitted
+        power.disableALDO4();
+        power.disableBLDO1();
+        power.disableBLDO2();
+        power.disableCPUSLDO();
+        power.disableDLDO1();
+        power.disableDLDO2();
+        power.disableButtonBatteryCharge(); // no backup cell fitted
+        power.disableTemperatureMeasure();
+        power.disableSystemVoltageMeasure();
+        power.disableBattVoltageMeasure();
+        power.disableVbusVoltageMeasure();
 
         delay(50);
 
@@ -78,20 +94,20 @@ esp_err_t BatteryManager::refresh()
 
             if(background_task_handle != nullptr)
             {
-                uint32_t event = 0;
-                
-                if (current_batt_percentage_ > LOW_BATTERY_PERCENT)
+                uint32_t events = 0;
+
+                if (current_batt_percentage_ <= 20)
                 {
-                    event = BLUETOOTH_INIT_EVENT & TOUCH_ENABLED_EVENT;
+                    events = BLUETOOTH_DEINIT_EVENT | TOUCH_DISABLED_EVENT;
                 }
-                else 
+                else if (current_batt_percentage_ > 20)
                 {
-                    event = BLUETOOTH_DEINIT_EVENT & TOUCH_DISABLED_EVENT;
+                    events = BLUETOOTH_INIT_EVENT | TOUCH_ENABLED_EVENT;
                 }
 
-                if (event != 0)
+                if (events != 0)
                 {
-                    xTaskNotify(background_task_handle, event, eSetBits);
+                    xTaskNotify(background_task_handle, events, eSetBits);
                 }
             }
         }

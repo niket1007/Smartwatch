@@ -46,6 +46,10 @@ std::string BleStatusScreen::get_status_text()
         {    
             return "PAIRING FAILED";
         }
+        case BLE_STATUS::STOPPED:
+        {
+            return "BLE OFF";
+        }
         default:
         {
             return "UNKNOWN";

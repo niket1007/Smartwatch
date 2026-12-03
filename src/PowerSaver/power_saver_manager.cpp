@@ -166,14 +166,14 @@ bool PowerSaverManager::is_touch_disabled()
     return is_touch_disabled_;
 }
 
-esp_err_t PowerSaverManager::handle_ble_event(uint32_t events)
+esp_err_t PowerSaverManager::handle_bg_event(uint32_t events)
 {
     if (events & BLUETOOTH_DEINIT_EVENT)
     {
-        if(bluetooth_manager.is_init())
+        if (bluetooth_manager.is_init())
         {
             esp_err_t err = bluetooth_manager.deinit();
-            if(err != ESP_OK)
+            if (err != ESP_OK)
             {
                 log_error("Failed to deinit bluetooth");
             }
@@ -181,14 +181,27 @@ esp_err_t PowerSaverManager::handle_ble_event(uint32_t events)
     }
     else if (events & BLUETOOTH_INIT_EVENT)
     {
-        if(!bluetooth_manager.is_init())
+        if (!bluetooth_manager.is_init())
         {
             esp_err_t err = bluetooth_manager.init();
-            if(err != ESP_OK)
+            if (err != ESP_OK)
             {
                 log_error("Failed to init bluetooth");
             }
         }
+    }
+
+    if (events & TOUCH_DISABLED_EVENT)
+    {
+        is_touch_disabled_ = true;
+        if (gui_task_handle != nullptr)
+            xTaskNotify(
+                gui_task_handle, BACK_TO_HOME_EVENT, eSetBits);
+    }
+
+    if (events & TOUCH_ENABLED_EVENT)
+    {
+        is_touch_disabled_ = false;
     }
 
     return ESP_OK;
@@ -201,26 +214,16 @@ esp_err_t PowerSaverManager::handle_gui_events(uint32_t events)
         int batt = battery_manager.get_battery_percentage();
 
         esp_err_t ret = change_brightness_value(batt);
-        if(ret != ESP_OK)
+        if (ret != ESP_OK)
         {
             log_error("Failed to update brightness");
         }
 
         ret = change_screen_timeout_value(batt);
-        if(ret != ESP_OK)
+        if (ret != ESP_OK)
         {
             log_error("Failed to update screen timeout");
         }
-    }
-
-    if(events & TOUCH_DISABLED_EVENT)
-    {
-        is_touch_disabled_ = true;
-    }
-
-    if(events & TOUCH_ENABLED_EVENT)
-    {
-        is_touch_disabled_ = false;
     }
 
     return ESP_OK;

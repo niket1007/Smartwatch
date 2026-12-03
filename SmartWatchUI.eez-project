@@ -230,6 +230,24 @@
       "componentGroups": [],
       "userProperties": [],
       "name": "notif_gesture_func"
+    },
+    {
+      "objID": "5bef4a87-49d4-4727-88aa-4ef814f63f3c",
+      "components": [],
+      "connectionLines": [],
+      "localVariables": [],
+      "componentGroups": [],
+      "userProperties": [],
+      "name": "dismiss_all_notif"
+    },
+    {
+      "objID": "f4fe934a-6df2-4423-ea14-a82119a82d98",
+      "components": [],
+      "connectionLines": [],
+      "localVariables": [],
+      "componentGroups": [],
+      "userProperties": [],
+      "name": "clicked_notif_type"
     }
   ],
   "userPages": [
@@ -3278,7 +3296,15 @@
                     "childStyles": []
                   },
                   "timeline": [],
-                  "eventHandlers": [],
+                  "eventHandlers": [
+                    {
+                      "objID": "36a8be64-cd6e-4cc1-bf81-6c3de95c63db",
+                      "eventName": "CLICKED",
+                      "handlerType": "action",
+                      "action": "clicked_notif_type",
+                      "userData": 1
+                    }
+                  ],
                   "leftUnit": "px",
                   "topUnit": "px",
                   "widthUnit": "px",
@@ -3289,7 +3315,7 @@
                       "type": "LVGLLabelWidget",
                       "left": 13,
                       "top": 20,
-                      "width": 71,
+                      "width": 184,
                       "height": 33,
                       "customInputs": [],
                       "customOutputs": [],
@@ -3330,7 +3356,7 @@
                       },
                       "group": "",
                       "groupIndex": 0,
-                      "text": "Calls",
+                      "text": "Missed Calls",
                       "textType": "literal",
                       "longMode": "WRAP",
                       "recolor": false
@@ -3432,7 +3458,15 @@
                     "childStyles": []
                   },
                   "timeline": [],
-                  "eventHandlers": [],
+                  "eventHandlers": [
+                    {
+                      "objID": "0153b69a-2fe5-48b0-be90-63dc3de4b255",
+                      "eventName": "CLICKED",
+                      "handlerType": "action",
+                      "action": "clicked_notif_type",
+                      "userData": 2
+                    }
+                  ],
                   "leftUnit": "px",
                   "topUnit": "px",
                   "widthUnit": "px",
@@ -3586,7 +3620,15 @@
                     "childStyles": []
                   },
                   "timeline": [],
-                  "eventHandlers": [],
+                  "eventHandlers": [
+                    {
+                      "objID": "1aa43900-c716-4c35-c5cb-fc2addf27299",
+                      "eventName": "CLICKED",
+                      "handlerType": "action",
+                      "action": "clicked_notif_type",
+                      "userData": 3
+                    }
+                  ],
                   "leftUnit": "px",
                   "topUnit": "px",
                   "widthUnit": "px",
@@ -9980,7 +10022,7 @@
                   "userData": 1
                 }
               ],
-              "identifier": "notification_list_pc",
+              "identifier": "notification_show_pc",
               "leftUnit": "px",
               "topUnit": "px",
               "widthUnit": "px",
@@ -10157,16 +10199,18 @@
                           "MAIN": {
                             "DEFAULT": {
                               "text_font": "MONTSERRAT_24",
-                              "text_letter_space": 0
+                              "text_letter_space": 0,
+                              "text_color": "#000000",
+                              "text_opa": 255
                             }
                           }
                         }
                       },
                       "group": "",
                       "groupIndex": 0,
-                      "text": "dfhjsdfhjsfhgsdfhjgfhjsgdhfgsdfgsdfgsdfhgsdhjgfsdhgfsdhjgfsdhjgfsdhjgfsdhjgfsdhjgfsdhjgfsdhjgfsdhgfhfgsdhfghgfgdshfgsdhgfsdhjgfsdhgfsdhgfhfsdfsdfsdfsdfsdfsdf",
+                      "text": "---------------------------------",
                       "textType": "literal",
-                      "longMode": "WRAP",
+                      "longMode": "DOT",
                       "recolor": false
                     }
                   ],
@@ -10187,7 +10231,7 @@
                       "MAIN": {
                         "DEFAULT": {
                           "border_color": "#155dfc",
-                          "border_opa": 100,
+                          "border_opa": 150,
                           "border_width": 5,
                           "radius": 30,
                           "bg_color": "#ffffff",
@@ -10215,7 +10259,15 @@
                     "childStyles": []
                   },
                   "timeline": [],
-                  "eventHandlers": [],
+                  "eventHandlers": [
+                    {
+                      "objID": "0756e514-32f6-4935-f6ae-bca81aa04146",
+                      "eventName": "CLICKED",
+                      "handlerType": "action",
+                      "action": "dismiss_all_notif",
+                      "userData": 0
+                    }
+                  ],
                   "leftUnit": "px",
                   "topUnit": "px",
                   "widthUnit": "content",
@@ -10223,6 +10275,7 @@
                   "children": [],
                   "widgetFlags": "CLICK_FOCUSABLE|GESTURE_BUBBLE|PRESS_LOCK|SCROLLABLE|SCROLL_CHAIN_HOR|SCROLL_CHAIN_VER|SCROLL_ELASTIC|SCROLL_MOMENTUM|SCROLL_WITH_ARROW|SNAPPABLE",
                   "hiddenFlagType": "literal",
+                  "clickableFlag": true,
                   "clickableFlagType": "literal",
                   "flagScrollbarMode": "",
                   "flagScrollDirection": "",
@@ -10315,7 +10368,7 @@
       "localVariables": [],
       "componentGroups": [],
       "userProperties": [],
-      "name": "Notification_List",
+      "name": "Notification_Show",
       "left": 0,
       "top": 0,
       "width": 410,

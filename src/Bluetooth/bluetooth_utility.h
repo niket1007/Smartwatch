@@ -1,0 +1,9 @@
+#pragma once
+
+#include <ArduinoJson.h>
+#include <Arduino.h>
+
+void handle_notifications(String payload);
+void handle_call_notification(JsonDocument* json);
+void handle_weather_notification(JsonDocument* json);
+void handle_music_notification(JsonDocument* json);

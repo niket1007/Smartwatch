@@ -22,6 +22,7 @@
 #include "Screen/Wifi/wifi_screen.h"
 #include "Screen/Developer/developer_screen.h"
 #include "Screen/Stopwatch/stopwatch_screen.h"
+#include "Screen/NotificationShow/notification_show_screen.h"
 
 #include "freertos/FreeRTOS.h"
 #include "freertos/task.h"
@@ -128,6 +129,10 @@ Screen *ScreenManager::get_screen_instance(int id)
     case SCREEN_ID_STOPWATCH:
     {
         return new StopwatchScreen();
+    }
+    case SCREEN_ID_NOTIFICATION_SHOW:
+    {
+        return new NotificationShowScreen();
     }
     default:
     {
@@ -280,17 +285,6 @@ esp_err_t ScreenManager::handle_events(uint32_t events)
 // LVGL Gesture Event
 void action_gesture_func(lv_event_t *e)
 {
-    if (power_saver_manager.is_touch_disabled())
-    {
-        if ((gui_task_handle != nullptr) and
-            (screen_manager.get_current_screen_id() != SCREEN_ID_HOME))
-        {
-            xTaskNotify(
-                gui_task_handle, BACK_TO_HOME_EVENT, eSetBits);
-        }
-        return;
-    }
-
     lv_dir_t dir = lv_indev_get_gesture_dir(lv_indev_active());
 
     if (dir == LV_DIR_LEFT)

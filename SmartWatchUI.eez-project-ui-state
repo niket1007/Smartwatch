@@ -1,6 +1,7 @@
 {
   "navigation": {
     "selectedUserPageObject": "[SmartWatchUI.eez-project]:/userPages/17",
+    "selectedActionObject": "[SmartWatchUI.eez-project]:/actions/5",
     "selectedBitmapObject": "[SmartWatchUI.eez-project]:/bitmaps/48",
     "subnavigationSelectedItems": {
       "variables-tab/sub-navigation/selected-item": "Global"
@@ -122,7 +123,7 @@
                 {
                   "type": "tabset",
                   "id": "#2f906389-9c16-4bf0-91b3-a5d7f5c6b4f4",
-                  "weight": 1,
+                  "weight": 1.0883720930232559,
                   "enableClose": false,
                   "children": [
                     {
@@ -154,7 +155,7 @@
                 {
                   "type": "tabset",
                   "id": "#3c1ab37d-b534-4313-95bb-c02c05ff7bd1",
-                  "weight": 1,
+                  "weight": 1.1348837209302327,
                   "enableClose": false,
                   "children": [
                     {
@@ -165,13 +166,12 @@
                       "enableClose": false,
                       "icon": "svg:hierarchy"
                     }
-                  ],
-                  "active": true
+                  ]
                 },
                 {
                   "type": "tabset",
                   "id": "#c48206cb-4ce4-48ac-9165-f2d48fb0fe04",
-                  "weight": 1,
+                  "weight": 0.7767441860465116,
                   "enableClose": false,
                   "children": [
                     {
@@ -189,29 +189,18 @@
             {
               "type": "tabset",
               "id": "EDITORS",
-              "weight": 52.19850125537521,
+              "weight": 42.85812821987256,
               "enableDeleteWhenEmpty": false,
               "enableClose": false,
               "children": [
                 {
                   "type": "tab",
-                  "id": "#2b7d4e3a-e11c-43fa-8932-d93b16cb9b40",
-                  "name": "Developer",
+                  "id": "#1574b834-5061-45c8-beee-db81804a3f69",
+                  "name": "Notification_Show",
                   "component": "editor",
                   "config": {
                     "objectPath": "[SmartWatchUI.eez-project]:/userPages/17",
                     "permanent": false
-                  },
-                  "icon": "svg:page"
-                },
-                {
-                  "type": "tab",
-                  "id": "#f5118aa7-95b5-4318-81cd-936968d41df6",
-                  "name": "Stopwatch",
-                  "component": "editor",
-                  "config": {
-                    "objectPath": "[SmartWatchUI.eez-project]:/userPages/18",
-                    "permanent": true
                   },
                   "icon": "svg:page"
                 },
@@ -227,12 +216,13 @@
                   },
                   "icon": "material:settings"
                 }
-              ]
+              ],
+              "active": true
             },
             {
               "type": "row",
               "id": "#17c4ff28-c248-45ed-a276-d08c7cf3aac4",
-              "weight": 26.508248232521602,
+              "weight": 35.848621268024246,
               "children": [
                 {
                   "type": "tabset",
@@ -1100,7 +1090,9 @@
       "selectionBack": {
         "0": {
           "0": {
-            "1": {}
+            "1": {},
+            "2": {},
+            "$selected": true
           }
         }
       },
@@ -1123,9 +1115,7 @@
       "selectionBack": {
         "0": {
           "0": {
-            "2": {
-              "$selected": true
-            }
+            "$selected": true
           }
         }
       },
@@ -1173,10 +1163,7 @@
       "selectionBack": {
         "0": {
           "0": {
-            "0": {},
-            "1": {},
-            "2": {},
-            "3": {}
+            "$selected": true
           }
         }
       },
@@ -1246,12 +1233,7 @@
       "selectionFront": {},
       "selectionBack": {
         "0": {
-          "0": {
-            "8": {
-              "0": {},
-              "$selected": true
-            }
-          }
+          "0": {}
         }
       },
       "transform": {
@@ -1317,7 +1299,9 @@
       "selectionBack": {
         "0": {
           "0": {
-            "$selected": true
+            "0": {},
+            "3": {},
+            "4": {}
           }
         }
       },
@@ -1340,7 +1324,9 @@
       "selectionBack": {
         "0": {
           "0": {
-            "3": {}
+            "0": {
+              "$selected": true
+            }
           }
         }
       },
@@ -1363,9 +1349,7 @@
       "selectionBack": {
         "0": {
           "0": {
-            "0": {
-              "$selected": true
-            }
+            "0": {}
           }
         }
       },
@@ -1456,7 +1440,7 @@
       "selectionBack": {
         "0": {
           "0": {
-            "4": {}
+            "$selected": true
           }
         }
       },
@@ -1479,8 +1463,11 @@
       "selectionBack": {
         "0": {
           "0": {
-            "0": {},
-            "$selected": true
+            "0": {
+              "0": {},
+              "1": {}
+            },
+            "1": {}
           }
         }
       },
@@ -1503,7 +1490,32 @@
       "selectionBack": {
         "0": {
           "0": {
-            "$selected": true
+            "1": {}
+          }
+        }
+      },
+      "transform": {
+        "translate": {
+          "x": -205,
+          "y": -251
+        },
+        "scale": 1
+      },
+      "timeline": {
+        "isEditorActive": false,
+        "position": 0,
+        "secondToPx": 200,
+        "scrollLeft": 0
+      }
+    },
+    "[SmartWatchUI.eez-project]:/userPages/19[flow-state]": {
+      "selectionFront": {},
+      "selectionBack": {
+        "0": {
+          "0": {
+            "0": {
+              "$selected": true
+            }
           }
         }
       },
@@ -1535,7 +1547,10 @@
   "selectedStylePropertyName": "",
   "lvglPart": "MAIN",
   "lvglState": "DEFAULT",
-  "lvglExpandedPropertiesGroup": [],
+  "lvglExpandedPropertiesGroup": [
+    "LAYOUT",
+    "BORDER"
+  ],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
   "flowZoom": 1,

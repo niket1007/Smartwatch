@@ -156,7 +156,7 @@ esp_err_t NavigationScreen::handle_events(uint32_t events)
 {
     if (events & (SWIPE_LEFT_EVENT | SWIPE_RIGHT_EVENT))
     {
-        // Menu Screen 1
+        // Menu Screen
         return screen_manager.change_screen(SCREEN_ID_MENU);
     }
 

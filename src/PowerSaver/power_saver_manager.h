@@ -33,6 +33,6 @@ public:
     uint32_t get_brightness_percentage();
     esp_err_t set_user_defined_options(int brightness_percent);
     bool is_touch_disabled();
-    esp_err_t handle_ble_event(uint32_t events);
+    esp_err_t handle_bg_event(uint32_t events);
     esp_err_t handle_gui_events(uint32_t events);
 };

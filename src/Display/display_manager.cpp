@@ -50,7 +50,7 @@ esp_err_t DisplayManager::sleep()
  
     // battery_manager.disable_display_power();
 
-    delay(50);
+    // delay(50);
 
     current_sleep_status = true;
 
@@ -73,7 +73,7 @@ esp_err_t DisplayManager::wake()
 
     // battery_manager.enable_display_power();
     
-    delay(50);
+    // delay(50);
 
     bus->beginWrite();
     bus->writeCommand(0x11); // Amoled Sleep Out

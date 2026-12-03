@@ -1,11 +1,13 @@
 #include "bluetooth_manager.h"
 #include "Common/globals.h"
+#include "bluetooth_utility.h"
 
 static const char* TAG = "BLUETOOTH_MANAGER";
 
 String BluetoothManager::rxBuffer = "";
 std::string BluetoothManager::connected_device_name = "";
 BLE_STATUS BluetoothManager::ble_status = BLE_STATUS::NOTHING;
+volatile bool BluetoothManager::stopping = false;
 
 // =====================================================================
 // BLE SERVER CALLBACKS
@@ -54,12 +56,14 @@ public:
             reason,
             NimBLEUtils::returnCodeToString(reason));
 
-        NimBLEDevice::whiteListAdd(connInfo.getAddress());
-        
         BluetoothManager::connected_device_name.clear();
         BluetoothManager::rxBuffer.clear();
 
-        NimBLEDevice::startAdvertising();        
+        if (!BluetoothManager::stopping)
+        {
+            NimBLEDevice::whiteListAdd(connInfo.getAddress());
+            NimBLEDevice::startAdvertising();
+        }
         
         BluetoothManager::ble_status = BLE_STATUS::DISCONNECTED;
         if(gui_task_handle != nullptr)
@@ -113,9 +117,9 @@ public:
             line.trim();
             if (line.length() == 0) continue;
 
-            if (line.startsWith("GB(")) 
-            {
-                log_debug("%s", line.c_str());
+            if (line.startsWith("GB(") && line.endsWith(")")) {
+                line = line.substring(4, line.length() - 1);
+                handle_notifications(line);
             }
         }
     }
@@ -163,16 +167,6 @@ int BluetoothManager::get_passkey()
 BLE_STATUS BluetoothManager::get_ble_status()
 {
     return ble_status;
-}
-
-esp_err_t BluetoothManager::check_and_init()
-{
-    int percent = battery_manager.get_battery_percentage();
-    if (percent >= BLE_INIT_BAT_PERCENT)
-    {
-        return init();
-    }
-    return ESP_OK;
 }
 
 esp_err_t BluetoothManager::send_to_phone(const JsonDocument& json)
@@ -279,6 +273,7 @@ esp_err_t BluetoothManager::init()
     }
 
     is_initialised = true;
+    ble_status = BLE_STATUS::DISCONNECTED;
     log_debug("Bluetooth initialized successfully");
 
     init_errored = false;
@@ -324,31 +319,56 @@ esp_err_t BluetoothManager::deinit()
         return ESP_OK;
     }
     
-    bool ret = NimBLEDevice::deinit(true);
-    if(!ret)
-    {
-        deinit_errored = true;
-    }
-    else
-    {
-        deinit_errored = false;
-    }
+    stopping = true;
+    NimBLEDevice::stopAdvertising();
+    bool ok = NimBLEDevice::deinit(true);
+    stopping = false;
 
+    // deinit(true) deletes the server even when the stack fails to stop,
+    // so drop our pointers either way.
     pServer = nullptr;
     pTxCharacteristic = nullptr;
+
+    deinit_errored = !ok;
+    if (!ok)
+    {
+        // is_initialised stays true so the next DEINIT event retries.
+        log_error("NimBLE deinit failed");
+        return ESP_FAIL;
+    }
+
     connected_device_name.clear();
     rxBuffer.clear();
     is_initialised = false;
+
+    ble_status = BLE_STATUS::STOPPED;
+    if (gui_task_handle) xTaskNotify(gui_task_handle, BLE_STATUS_EVENT, eSetBits);
 
     log_debug("Bluetooth deinitialized");
     return ESP_OK;
 }
 
-esp_err_t BluetoothManager::handle_events()
+esp_err_t BluetoothManager::handle_events(uint32_t events)
 {
     if (!is_initialised)
     {
         return ESP_ERR_INVALID_STATE;
+    }
+
+    if (events & ACCEPT_CALL_EVENT)
+    {
+        JsonDocument json_doc;
+        json_doc["t"] = "call";
+        json_doc["n"] = "ACCEPT";
+        return send_to_phone(json_doc);
+    }
+
+    if (events & REJECT_CALL_EVENT)
+    {
+        JsonDocument json_doc;
+        json_doc["t"] = "call";
+        json_doc["n"] = "REJECT";
+        return send_to_phone(json_doc);
     }
     return ESP_OK;
 }

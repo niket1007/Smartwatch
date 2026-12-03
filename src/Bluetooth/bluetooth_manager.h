@@ -24,7 +24,8 @@ enum BLE_STATUS
     DISCONNECTED = 2,
     PAIRING = 3,
     PAIRTING_FAILED = 4,
-    PAIRED = 5
+    PAIRED = 5,
+    STOPPED = 6
 };
 
 class BluetoothManager
@@ -43,14 +44,14 @@ public:
     static BLE_STATUS ble_status;
     static String rxBuffer;
     static std::string connected_device_name;
+    static volatile bool stopping; // set during deinit so onDisconnect doesn't restart advertising
     bool init_errored;
     bool deinit_errored;
 
 
     esp_err_t init();
-    esp_err_t check_and_init();
     esp_err_t deinit();
-    esp_err_t handle_events();
+    esp_err_t handle_events(uint32_t events);
 
     std::string get_connected_device_name() const;
     bool is_connected() const;

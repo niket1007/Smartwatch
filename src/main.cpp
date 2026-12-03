@@ -78,8 +78,6 @@ void background_func(void *pvParameters)
     unsigned long now;
     unsigned long update_time_event_timer = 0;
 
-    battery_manager.refresh();
-
     esp_err_t ret = wifi_manager.init();
     if (ret != ESP_OK)
     {
@@ -99,7 +97,7 @@ void background_func(void *pvParameters)
         log_error("Failed to deinit wifi");
     }
 
-    ret = bluetooth_manager.check_and_init();
+    ret = power_saver_manager.handle_bg_event(BLUETOOTH_INIT_EVENT);
     if (ret != ESP_OK)
     {
         log_error("Failed to init ble");
@@ -107,6 +105,9 @@ void background_func(void *pvParameters)
 
     while (1)
     {
+        
+        battery_manager.refresh();
+
         uint32_t events = 0;
         bool notified = xTaskNotifyWait(
             0, UINT32_MAX, &events,
@@ -117,7 +118,6 @@ void background_func(void *pvParameters)
 
             if (events & POWER_RESET_EVENT)
             {
-                log_debug("Power reset hit");
                 battery_manager.reset();
             }
 
@@ -135,14 +135,14 @@ void background_func(void *pvParameters)
                 }
             }
 
-            power_saver_manager.handle_ble_event(events);
+            
+            power_saver_manager.handle_bg_event(events);
+            bluetooth_manager.handle_events(events);
         }
         // else 
         // {
         //     esp_pm_dump_locks(stdout);
         // }
-
-        battery_manager.refresh();
 
         now = millis();
 
@@ -190,12 +190,12 @@ void gui_func(void *pvParameters)
 
         uint32_t display_events =
             events & (BOOT_BUTTON_CLICK_EVENT |
-                      SCREEN_OFF_EVENT);
+                      SCREEN_OFF_EVENT | SCREEN_ON_EVENT);
 
         uint32_t app_events =
             events & ~(
-                         BOOT_BUTTON_CLICK_EVENT |
-                         SCREEN_OFF_EVENT);
+                        BOOT_BUTTON_CLICK_EVENT |
+                        SCREEN_OFF_EVENT | SCREEN_ON_EVENT);
 
         if (display_events & BOOT_BUTTON_CLICK_EVENT)
         {
@@ -211,6 +211,10 @@ void gui_func(void *pvParameters)
         else if (display_events & SCREEN_OFF_EVENT)
         {
             display_manager.sleep();
+        }
+        else if (display_events & SCREEN_ON_EVENT)
+        {
+            display_manager.wake();
         }
 
         if (app_events)
