@@ -58,3 +58,6 @@ extern DisplayManager display_manager;
 extern PowerSaverManager power_saver_manager;
 extern StorageManager storage_manager;
 // extern Log log;
+
+// Common Methods
+std::string get_ble_status_text();

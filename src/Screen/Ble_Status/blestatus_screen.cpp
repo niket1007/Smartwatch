@@ -13,7 +13,7 @@ esp_err_t BleStatusScreen::on_enter()
     }
     
     lv_label_set_text(
-        objects.ble_con_status_label, get_status_text().c_str());
+        objects.ble_con_status_label, get_ble_status_text().c_str());
 
     return ESP_OK;
 }
@@ -23,44 +23,10 @@ esp_err_t BleStatusScreen::on_exit()
     return ESP_OK;
 }
 
-std::string BleStatusScreen::get_status_text()
-{
-    BLE_STATUS ble_status = bluetooth_manager.get_ble_status();
-
-    switch(ble_status)
-    {
-        case BLE_STATUS::DISCONNECTED:
-        {
-            return "DISCONNECTED";
-        }
-        case BLE_STATUS::PAIRED:
-        {
-            return "CONNECTED";
-        }
-        case BLE_STATUS::PAIRING:
-        {
-            std::string passkey = "PAIRING " + std::to_string(bluetooth_manager.get_passkey());
-            return passkey;
-        }
-        case BLE_STATUS::PAIRTING_FAILED:
-        {    
-            return "PAIRING FAILED";
-        }
-        case BLE_STATUS::STOPPED:
-        {
-            return "BLE OFF";
-        }
-        default:
-        {
-            return "UNKNOWN";
-        }
-    }
-}
-
 esp_err_t BleStatusScreen::update_screen()
 {
     lv_label_set_text(
-        objects.ble_con_status_label, get_status_text().c_str());
+        objects.ble_con_status_label, get_ble_status_text().c_str());
 
     return ESP_OK;
 }

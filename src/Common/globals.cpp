@@ -17,4 +17,38 @@ ScreenManager screen_manager;
 DisplayManager display_manager;
 PowerSaverManager power_saver_manager;
 StorageManager storage_manager;
-// Log log;
+
+
+std::string get_ble_status_text()
+{
+    BLE_STATUS ble_status = bluetooth_manager.get_ble_status();
+
+    switch(ble_status)
+    {
+        case BLE_STATUS::DISCONNECTED:
+        {
+            return "DISCONNECTED";
+        }
+        case BLE_STATUS::PAIRED:
+        {
+            return "CONNECTED";
+        }
+        case BLE_STATUS::PAIRING:
+        {
+            std::string passkey = "PAIRING\n" + std::to_string(bluetooth_manager.get_passkey());
+            return passkey;
+        }
+        case BLE_STATUS::PAIRTING_FAILED:
+        {    
+            return "PAIRING FAILED";
+        }
+        case BLE_STATUS::STOPPED:
+        {
+            return "BLE OFF";
+        }
+        default:
+        {
+            return "UNKNOWN";
+        }
+    }
+}

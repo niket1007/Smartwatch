@@ -25,6 +25,7 @@ private:
     bool is_touch_disabled_ = false;
     uint32_t current_brightness_percentage_ = 0;
     uint32_t current_screen_timeout_ = 0; // 0 sec
+    bool is_manual_ble_off = false;
 
     UserDefined user_defined_option = {0, 0, false};
     SemaphoreHandle_t brightness_mutex_ = nullptr;
@@ -33,6 +34,9 @@ private:
     esp_err_t change_brightness_value(int batt);
     esp_err_t change_screen_timeout_value(int batt);
     void clear_user_defined_options();
+
+    void bluetooth_deinit();
+    void bluetooth_init();
 
 public:
     esp_err_t init();

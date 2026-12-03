@@ -42,10 +42,13 @@ constexpr uint32_t TOUCH_DISABLED_EVENT = 1U << 15;
 constexpr uint32_t TOUCH_ENABLED_EVENT = 1U << 16;
 
 // WIFI
-constexpr uint32_t WIFI_CRED_STORED_EVENT = 1U << 18;
+constexpr uint32_t WIFI_CRED_STORED_EVENT = 1U << 17;
 
 // Update Timer
-constexpr uint32_t UPDATE_COUNTDOWN = 1U << 19;
+constexpr uint32_t UPDATE_COUNTDOWN = 1U << 18;
+
+// User Override Ble Update
+constexpr uint32_t BLUETOOTH_SETTINGS_UPDATE = 1U << 19;
 
 /*
 *   Other Events
@@ -75,7 +78,11 @@ constexpr uint32_t BATTERY_WAKE_EVENT = 1U << 10;
 constexpr uint32_t WIFI_SAVE_CRED_EVENT = 1U << 11;
 
 // POWER
-constexpr uint32_t POWER_RESET_EVENT = 1U << 13;
+constexpr uint32_t POWER_RESET_EVENT = 1U << 12;
+
+// User Override Ble
+constexpr uint32_t BLE_OVERRIDE_ON_EVENT = 1U << 13;
+constexpr uint32_t BLE_OVERRIDE_OFF_EVENT = 1U << 14;
 
 // ---------------------- Timeout -----------------
 constexpr uint32_t UPDATE_TIME_TIMER = 3000; //3 sec

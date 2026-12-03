@@ -121,29 +121,59 @@ bool PowerSaverManager::is_touch_disabled()
     return is_touch_disabled_;
 }
 
-esp_err_t PowerSaverManager::handle_bg_event(uint32_t events)
+void PowerSaverManager::bluetooth_deinit()
 {
-    if (events & BLUETOOTH_DEINIT_EVENT)
+    if (bluetooth_manager.is_init())
     {
-        if (bluetooth_manager.is_init())
+        esp_err_t err = bluetooth_manager.deinit();
+        if (err != ESP_OK)
         {
-            esp_err_t err = bluetooth_manager.deinit();
-            if (err != ESP_OK)
-            {
-                log_error("Failed to deinit bluetooth");
-            }
+            log_error("Failed to deinit bluetooth");
         }
     }
-    else if (events & BLUETOOTH_INIT_EVENT)
+}
+
+void PowerSaverManager::bluetooth_init()
+{
+    if (!bluetooth_manager.is_init())
     {
-        if (!bluetooth_manager.is_init())
+        esp_err_t err = bluetooth_manager.init();
+        if (err != ESP_OK)
         {
-            esp_err_t err = bluetooth_manager.init();
-            if (err != ESP_OK)
-            {
-                log_error("Failed to init bluetooth");
-            }
+            log_error("Failed to init bluetooth");
         }
+    }
+}
+
+esp_err_t PowerSaverManager::handle_bg_event(uint32_t events)
+{
+    if(events & BLE_OVERRIDE_OFF_EVENT)
+    {
+        is_manual_ble_off = true;
+        bluetooth_deinit();
+        if(gui_task_handle != nullptr)
+        {
+            xTaskNotify(gui_task_handle, BLUETOOTH_SETTINGS_UPDATE, eSetBits);
+        }
+    }
+    else if(events & BLE_OVERRIDE_ON_EVENT)
+    {
+        is_manual_ble_off = false;
+        bluetooth_init();
+        if(gui_task_handle != nullptr)
+        {
+            xTaskNotify(gui_task_handle, BLUETOOTH_SETTINGS_UPDATE, eSetBits);
+        }
+    }
+
+    if (events & BLUETOOTH_DEINIT_EVENT)
+    {   
+        is_manual_ble_off = false; // User choice overrided when low battery related ble deinit event comes
+        bluetooth_deinit();
+    }
+    else if ((events & BLUETOOTH_INIT_EVENT) && !is_manual_ble_off)
+    {
+        bluetooth_init();
     }
 
     if (events & TOUCH_DISABLED_EVENT)

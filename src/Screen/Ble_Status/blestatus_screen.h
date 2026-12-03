@@ -6,9 +6,6 @@
 class BleStatusScreen : public Screen
 {
 private:
-    std::string passkey = "";
-
-    std::string get_status_text();
     esp_err_t update_screen();
 
 public:

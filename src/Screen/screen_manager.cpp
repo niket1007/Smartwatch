@@ -42,25 +42,44 @@ Screen *ScreenManager::get_screen_instance(int id)
 {
     switch (id)
     {
-    case SCREEN_ID_HOME:              return new HomeScreen();
-    case SCREEN_ID_MENU:              return new MenuScreen();
-    case SCREEN_ID_NOTIFICATION:      return new NotificationScreen();
-    case SCREEN_ID_WEATHER:           return new WeatherScreen();
-    case SCREEN_ID_CALENDAR:          return new CalendarScreen();
-    case SCREEN_ID_NAVIGATION:        return new NavigationScreen();
-    case SCREEN_ID_ALARM:             return new AlarmScreen();
-    case SCREEN_ID_MUSIC:             return new MusicScreen();
-    case SCREEN_ID_SETTINGS:          return new SettingsScreen();
-    case SCREEN_ID_INFO:              return new InfoScreen();
-    case SCREEN_ID_BLE_STATUS:        return new BleStatusScreen();
-    case SCREEN_ID_CALL:              return new CallScreen();
-    case SCREEN_ID_BLUETOOTH:         return new BluetoothScreen();
-    case SCREEN_ID_WIFI:              return new WifiScreen();
-    case SCREEN_ID_BRIGHTNESS:        return new BrightnessScreen();
-    case SCREEN_ID_DEVELOPER:         return new DeveloperScreen();
-    case SCREEN_ID_STOPWATCH:         return new StopwatchScreen();
-    case SCREEN_ID_NOTIFICATION_SHOW: return new NotificationShowScreen();
-    default:                          return new HomeScreen();
+    case SCREEN_ID_HOME:
+        return new HomeScreen();
+    case SCREEN_ID_MENU:
+        return new MenuScreen();
+    case SCREEN_ID_NOTIFICATION:
+        return new NotificationScreen();
+    case SCREEN_ID_WEATHER:
+        return new WeatherScreen();
+    case SCREEN_ID_CALENDAR:
+        return new CalendarScreen();
+    case SCREEN_ID_NAVIGATION:
+        return new NavigationScreen();
+    case SCREEN_ID_ALARM:
+        return new AlarmScreen();
+    case SCREEN_ID_MUSIC:
+        return new MusicScreen();
+    case SCREEN_ID_SETTINGS:
+        return new SettingsScreen();
+    case SCREEN_ID_INFO:
+        return new InfoScreen();
+    case SCREEN_ID_BLE_STATUS:
+        return new BleStatusScreen();
+    case SCREEN_ID_CALL:
+        return new CallScreen();
+    case SCREEN_ID_BLUETOOTH:
+        return new BluetoothScreen();
+    case SCREEN_ID_WIFI:
+        return new WifiScreen();
+    case SCREEN_ID_BRIGHTNESS:
+        return new BrightnessScreen();
+    case SCREEN_ID_DEVELOPER:
+        return new DeveloperScreen();
+    case SCREEN_ID_STOPWATCH:
+        return new StopwatchScreen();
+    case SCREEN_ID_NOTIFICATION_SHOW:
+        return new NotificationShowScreen();
+    default:
+        return new HomeScreen();
     }
 }
 
@@ -136,25 +155,28 @@ esp_err_t ScreenManager::change_screen(int new_screen_id)
 
 esp_err_t ScreenManager::handle_events(uint32_t events)
 {
-    if ((events & BACK_TO_HOME_EVENT) and
+    if ((events & BACK_TO_HOME_EVENT) &&
         (current_screen_id != SCREEN_ID_HOME))
     {
         return change_screen(SCREEN_ID_HOME);
     }
 
-    if ((current_screen_id == SCREEN_ID_HOME or current_screen_id == SCREEN_ID_MENU) and
+    if ((current_screen_id == SCREEN_ID_HOME || current_screen_id == SCREEN_ID_MENU) &&
         (events & (SWIPE_LEFT_EVENT | SWIPE_RIGHT_EVENT)))
     {
         return change_screen(
             current_screen_id == SCREEN_ID_HOME ? SCREEN_ID_MENU : SCREEN_ID_HOME);
     }
 
-    if ((events & BLE_STATUS_EVENT) and (current_screen_id != SCREEN_ID_BLE_STATUS))
+    if (
+        (events & BLE_STATUS_EVENT) &&
+        (current_screen_id != SCREEN_ID_BLE_STATUS &&
+         current_screen_id != SCREEN_ID_BLUETOOTH))
     {
         return change_screen(SCREEN_ID_BLE_STATUS);
     }
 
-    if ((events & CALL_SCREEN_EVENT) and (current_screen_id != SCREEN_ID_CALL))
+    if ((events & CALL_SCREEN_EVENT) && (current_screen_id != SCREEN_ID_CALL))
     {
         return change_screen(SCREEN_ID_CALL);
     }
@@ -173,9 +195,14 @@ void action_gesture_func(lv_event_t *e)
     uint32_t event = 0;
     switch (dir)
     {
-    case LV_DIR_LEFT:  event = SWIPE_LEFT_EVENT;  break;
-    case LV_DIR_RIGHT: event = SWIPE_RIGHT_EVENT; break;
-    default: break;
+    case LV_DIR_LEFT:
+        event = SWIPE_LEFT_EVENT;
+        break;
+    case LV_DIR_RIGHT:
+        event = SWIPE_RIGHT_EVENT;
+        break;
+    default:
+        break;
     }
 
     if (event != 0 && gui_task_handle != nullptr)
