@@ -1,6 +1,6 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[SmartWatchUI.eez-project]:/userPages/17",
+    "selectedUserPageObject": "[SmartWatchUI.eez-project]:/userPages/5",
     "selectedActionObject": "[SmartWatchUI.eez-project]:/actions/5",
     "selectedBitmapObject": "[SmartWatchUI.eez-project]:/bitmaps/48",
     "subnavigationSelectedItems": {
@@ -196,10 +196,10 @@
                 {
                   "type": "tab",
                   "id": "#1574b834-5061-45c8-beee-db81804a3f69",
-                  "name": "Notification_Show",
+                  "name": "Music",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[SmartWatchUI.eez-project]:/userPages/17",
+                    "objectPath": "[SmartWatchUI.eez-project]:/userPages/5",
                     "permanent": false
                   },
                   "icon": "svg:page"
@@ -1115,7 +1115,9 @@
       "selectionBack": {
         "0": {
           "0": {
-            "$selected": true
+            "0": {
+              "$selected": true
+            }
           }
         }
       },
@@ -1139,7 +1141,9 @@
         "0": {
           "0": {
             "0": {},
-            "1": {},
+            "1": {
+              "$selected": true
+            },
             "2": {}
           }
         }
@@ -1162,9 +1166,7 @@
       "selectionFront": {},
       "selectionBack": {
         "0": {
-          "0": {
-            "$selected": true
-          }
+          "0": {}
         }
       },
       "transform": {
@@ -1209,9 +1211,8 @@
       "selectionBack": {
         "0": {
           "0": {
-            "7": {
-              "$selected": true
-            }
+            "7": {},
+            "8": {}
           }
         }
       },
@@ -1371,7 +1372,9 @@
       "selectionFront": {},
       "selectionBack": {
         "0": {
-          "0": {}
+          "0": {
+            "3": {}
+          }
         }
       },
       "transform": {
@@ -1549,7 +1552,7 @@
   "lvglState": "DEFAULT",
   "lvglExpandedPropertiesGroup": [
     "LAYOUT",
-    "BORDER"
+    "TEXT"
   ],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,

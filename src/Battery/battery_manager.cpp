@@ -1,5 +1,6 @@
 #include "battery_manager.h"
 #include "Common/globals.h"
+#include <cmath>
 
 static const char *TAG = "BATTERY_MANAGER";
 
@@ -120,6 +121,17 @@ esp_err_t BatteryManager::refresh()
         {
             xTaskNotify(
                 gui_task_handle, BAT_CHARGE_CHG_EVENT, eSetBits);
+        }
+    }
+
+    if (bluetooth_manager.is_connected() &&
+        (std::abs(current_batt_percentage_ - last_sent_batt_percentage_) >= 2 ||
+            curent_charging_status_ != last_sent_charging_))
+    {
+        if (bluetooth_manager.handle_events(SEND_BATTERY_DATA_EVENT) == ESP_OK)
+        {
+            last_sent_batt_percentage_ = current_batt_percentage_;
+            last_sent_charging_ = curent_charging_status_;
         }
     }
 

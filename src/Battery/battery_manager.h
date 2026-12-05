@@ -8,6 +8,9 @@ class BatteryManager
 private:
     int current_batt_percentage_ = -1;
     bool curent_charging_status_ = false;
+    
+    int last_sent_batt_percentage_ = -100;  // forces a send on the first reading
+    bool last_sent_charging_ = false;
 
     XPowersAXP2101 power;
 

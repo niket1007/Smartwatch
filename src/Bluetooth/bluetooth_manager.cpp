@@ -371,7 +371,15 @@ esp_err_t BluetoothManager::handle_events(uint32_t events)
     {
         ret = send_to_phone(make_weather_payload());
     }
-    
+
+    if(events & SEND_BATTERY_DATA_EVENT)
+    {
+        int batt = battery_manager.get_battery_percentage();
+        bool charge_flag = battery_manager.is_charging();
+
+        ret = send_to_phone(make_battery_data(batt, charge_flag));
+    }
+
     return ret;
 }
 

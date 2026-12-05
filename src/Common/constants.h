@@ -70,19 +70,15 @@ constexpr uint32_t REJECT_CALL_EVENT = 1U << 6;
 constexpr uint32_t SEND_BATTERY_DATA_EVENT = 1U << 7;
 constexpr uint32_t INIT_WEATHER_FETCH_EVENT = 1U << 8;
 
-// BATTERY
-constexpr uint32_t BATTERY_SLEEP_EVENT = 1U << 9;
-constexpr uint32_t BATTERY_WAKE_EVENT = 1U << 10;
-
 // WIFI
-constexpr uint32_t WIFI_SAVE_CRED_EVENT = 1U << 11;
+constexpr uint32_t WIFI_SAVE_CRED_EVENT = 1U << 9;
 
 // POWER
-constexpr uint32_t POWER_RESET_EVENT = 1U << 12;
+constexpr uint32_t POWER_RESET_EVENT = 1U << 10;
 
 // User Override Ble
-constexpr uint32_t BLE_OVERRIDE_ON_EVENT = 1U << 13;
-constexpr uint32_t BLE_OVERRIDE_OFF_EVENT = 1U << 14;
+constexpr uint32_t BLE_OVERRIDE_ON_EVENT = 1U << 11;
+constexpr uint32_t BLE_OVERRIDE_OFF_EVENT = 1U << 12;
 
 // ---------------------- Timeout -----------------
 constexpr uint32_t UPDATE_TIME_TIMER = 3000; //3 sec
