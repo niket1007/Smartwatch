@@ -50,9 +50,9 @@ Sent for apps switched on in the app's Apps screen. Missed calls arrive this way
 
 ### `call`: act on the current call
 ```json
-{"type":"call","n":"ACCEPT"}
+{"type":"call","act":"ACCEPT"}
 ```
-| `n` | Phone does |
+| `act` | Phone does |
 |---|---|
 | `ACCEPT` | Answers the ringing call. |
 | `END` | Rejects the ringing call, or hangs up the ongoing one. |

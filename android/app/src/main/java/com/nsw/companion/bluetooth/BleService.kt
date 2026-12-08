@@ -128,7 +128,7 @@ class BleService : Service() {
     /** A JSON line from the watch. */
     private fun onWatchLine(line: String) {
         val json = try { JSONObject(line) } catch (e: JSONException) { return }
-        if (json.optString("type").equals("call", ignoreCase = true)) Calls.onWatch(this, json.optString("n"))
+        if (json.optString("type").equals("call", ignoreCase = true)) Calls.onWatch(this, json.optString("act"))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {

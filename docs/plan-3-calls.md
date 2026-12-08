@@ -20,9 +20,9 @@ Flows the watch sees:
 
 ## Watch -> phone
 ```
-{"type":"call","n":"ACCEPT"}
+{"type":"call","act":"ACCEPT"}
 ```
-| `n` | Phone does |
+| `act` | Phone does |
 |---|---|
 | `ACCEPT` | answers the ringing call |
 | `END` | rejects the ringing call / hangs up the ongoing one |

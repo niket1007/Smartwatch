@@ -67,19 +67,19 @@ object Calls {
         BleService.send(current ?: return)
     }
 
-    /** [n] from the watch: ACCEPT answers a ringing call, END rejects a ringing call or hangs up an ongoing one. */
+    /** [act] from the watch: ACCEPT answers a ringing call, END rejects a ringing call or hangs up an ongoing one. */
     @SuppressLint("MissingPermission") // SecurityException below covers ANSWER_PHONE_CALLS not granted
     @Suppress("DEPRECATION") // deprecated but still working for apps holding ANSWER_PHONE_CALLS
-    fun onWatch(ctx: Context, n: String) {
+    fun onWatch(ctx: Context, act: String) {
         val telecom = ctx.getSystemService(TelecomManager::class.java)
         try {
-            when (n.uppercase()) {
+            when (act.uppercase()) {
                 "ACCEPT" -> telecom.acceptRingingCall()
                 "END" -> if (!telecom.endCall()) LogStore.phone("END: no call to end")
-                else -> LogStore.phone("Unknown call command: $n")
+                else -> LogStore.phone("Unknown call command: $act")
             }
         } catch (e: SecurityException) {
-            LogStore.phone("Call $n failed: ${e.message}")
+            LogStore.phone("Call $act failed: ${e.message}")
         }
     }
 

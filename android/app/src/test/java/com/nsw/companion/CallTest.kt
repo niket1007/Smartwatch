@@ -31,13 +31,13 @@ class CallTest {
     }
 
     @Test fun linesJoinAcrossChunksAndUtf8Splits() {
-        val bytes = "{\"a\":\"é\"}\r\n{\"type\":\"call\",\"n\":\"ACCEPT\"}\npart".toByteArray()
+        val bytes = "{\"a\":\"é\"}\r\n{\"type\":\"call\",\"act\":\"ACCEPT\"}\npart".toByteArray()
         val lb = LineBuffer()
         // Split inside the 2-byte "é" and inside the second line.
         val split = bytes.indexOf(0xC3.toByte()) + 1
         val out = lb.feed(bytes.copyOfRange(0, split)) + lb.feed(bytes.copyOfRange(split, 20)) +
             lb.feed(bytes.copyOfRange(20, bytes.size))
-        assertEquals(listOf("{\"a\":\"é\"}", "{\"type\":\"call\",\"n\":\"ACCEPT\"}"), out)
+        assertEquals(listOf("{\"a\":\"é\"}", "{\"type\":\"call\",\"act\":\"ACCEPT\"}"), out)
         assertEquals(listOf("partx"), lb.feed("x\n".toByteArray()))
     }
 }
