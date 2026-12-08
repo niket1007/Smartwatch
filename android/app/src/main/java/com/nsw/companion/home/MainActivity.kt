@@ -3,6 +3,7 @@ package com.nsw.companion.home
 import android.Manifest
 import android.annotation.SuppressLint
 import android.app.Activity
+import android.app.AlertDialog
 import android.bluetooth.BluetoothDevice
 import android.bluetooth.BluetoothManager
 import android.bluetooth.le.ScanCallback
@@ -23,10 +24,13 @@ import android.os.Looper
 import android.os.ParcelUuid
 import android.os.PowerManager
 import android.provider.Settings
+import android.text.InputType
 import android.view.View
+import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import android.widget.Toast
 import com.nsw.companion.alarm.AlarmsActivity
 import com.nsw.companion.bluetooth.BleConnection
 import com.nsw.companion.bluetooth.BleService
@@ -45,6 +49,8 @@ import com.nsw.companion.ui.share
 import com.nsw.companion.ui.stack
 import com.nsw.companion.ui.textButton
 import com.nsw.companion.ui.vertical
+import com.nsw.companion.wifi.wifiError
+import com.nsw.companion.wifi.wifiJson
 
 /** Pick and pair the watch, start/stop the background connection, show its status. */
 @SuppressLint("MissingPermission") // every Bluetooth call is behind hasBluetoothPermission()
@@ -128,6 +134,20 @@ class MainActivity : Activity() {
             addView(textButton("Open") { startActivity(Intent(this@MainActivity, AlarmsActivity::class.java)) })
         }
 
+        val ssidInput = EditText(this).apply { hint = "Network name (SSID)"; isSingleLine = true }
+        val passInput = EditText(this).apply {
+            hint = "Password"
+            isSingleLine = true
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        }
+        val wifiCard = vertical().apply {
+            card()
+            addView(label("Watch Wi-Fi", 17f, bold = true))
+            stack(ssidInput, 4)
+            stack(passInput)
+            stack(filledButton("Save") { saveWifi(ssidInput, passInput) }, 8)
+        }
+
         val pairCard = vertical().apply {
             card()
             addView(horizontal().apply {
@@ -144,6 +164,7 @@ class MainActivity : Activity() {
             stack(actions, 8)
             stack(notifyCard, 24)
             stack(alarmCard, 24)
+            stack(wifiCard, 24)
             stack(pairCard, 24)
         }
         val root = ScrollView(this).apply { addView(column) }
@@ -308,6 +329,29 @@ class MainActivity : Activity() {
             Intent(Settings.ACTION_REQUEST_IGNORE_BATTERY_OPTIMIZATIONS, Uri.parse("package:$packageName"))
         )
     }
+
+    // ---- watch wi-fi -------------------------------------------------------
+
+    /** Not kept on the phone: the watch stores it. */
+    private fun saveWifi(ssidInput: EditText, passInput: EditText) {
+        val ssid = ssidInput.text.toString()
+        val pass = passInput.text.toString()
+        wifiError(ssid, pass)?.let { return toast(it) }
+        AlertDialog.Builder(this)
+            .setTitle("Save Wi-Fi?")
+            .setMessage("This will save and restart the watch")
+            .setPositiveButton("Save") { _, _ ->
+                if (BleService.state != BleState.CONNECTED) return@setPositiveButton toast("Watch not connected.")
+                val err = BleService.send(wifiJson(ssid, pass), logAs = wifiJson(ssid, "***"))
+                if (err != null) return@setPositiveButton toast("Not sent: $err")
+                passInput.text.clear()
+                toast("Sent. The watch is restarting.")
+            }
+            .setNegativeButton("Cancel", null)
+            .show()
+    }
+
+    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 
     // ---- helpers -----------------------------------------------------------
 

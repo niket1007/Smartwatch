@@ -91,6 +91,19 @@ Numbers may have decimals. If the phone can't get a location or the weather, it 
 - Sent as the reply to `sync`, and whenever the user changes any alarm in the app while the watch is connected. Not sent on connect: the watch asks.
 - The phone switches a once alarm off itself when its time passes, so it isn't sent again after the watch dropped it.
 
+### `wifi`: the watch's Wi-Fi network
+```json
+{"type":"wifi","ssid":"Home","pass":"secret123"}
+```
+| Field | Meaning |
+|---|---|
+| `ssid` | Network name, 1–32 bytes. |
+| `pass` | Password, 8–63 chars, or empty for an open network. |
+
+- Sent only when the user taps Save in the app (after confirming) while the watch is connected. Not resent on connect.
+- The watch saves it, replacing any earlier network, and restarts.
+- The phone doesn't keep it, and its log shows `pass` as `***`.
+
 ## Watch → phone
 
 ### `alarm`: ask for the alarm list

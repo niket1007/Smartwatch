@@ -45,10 +45,13 @@ class BleService : Service() {
 
         private var live: BleConnection? = null
 
-        /** Send one JSON line to the watch and log it. Returns null on success, else the reason. Main thread only. */
-        fun send(json: String): String? {
+        /**
+         * Send one JSON line to the watch and log it ([logAs] in place of secrets). Returns null on success, else the
+         * reason. Main thread only.
+         */
+        fun send(json: String, logAs: String = json): String? {
             val err = (live ?: return "Watch service not running").send(json)
-            LogStore.phone(if (err == null) json else "Not sent: $err")
+            LogStore.phone(if (err == null) logAs else "Not sent: $err")
             return err
         }
 
