@@ -53,6 +53,11 @@ class MainActivity : Activity() {
         add(Manifest.permission.BLUETOOTH_SCAN)
         add(Manifest.permission.BLUETOOTH_CONNECT)
         if (Build.VERSION.SDK_INT >= 33) add(Manifest.permission.POST_NOTIFICATIONS)
+        // Calls, optional: state (+ number, + caller name), and accept/decline from the watch.
+        add(Manifest.permission.READ_PHONE_STATE)
+        add(Manifest.permission.READ_CALL_LOG)
+        add(Manifest.permission.READ_CONTACTS)
+        add(Manifest.permission.ANSWER_PHONE_CALLS)
     }.toTypedArray()
 
     private val handler = Handler(Looper.getMainLooper())
@@ -139,7 +144,7 @@ class MainActivity : Activity() {
         if (Build.VERSION.SDK_INT >= 33) registerReceiver(bondReceiver, bondFilter, RECEIVER_NOT_EXPORTED)
         else registerReceiver(bondReceiver, bondFilter)
 
-        if (!hasBluetoothPermission()) requestPermissions(permissions, 1)
+        if (permissions.any { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) requestPermissions(permissions, 1)
     }
 
     override fun onStart() {

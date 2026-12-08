@@ -33,6 +33,8 @@ enum class BleState { OFF, CONNECTING, CONNECTED, FAILED }
 class BleConnection(
     private val context: Context,
     private val onStatus: (BleState, String) -> Unit,
+    /** One full line from the watch, without the newline. Main thread. */
+    private val onLine: (String) -> Unit,
 ) {
     companion object {
         // Nordic UART service, as advertised by the watch firmware (src/Bluetooth/bluetooth_manager.h).
@@ -59,6 +61,7 @@ class BleConnection(
     private var mtu = 23
     private val outQueue = ArrayDeque<ByteArray>()
     private var writing = false
+    private val lines = LineBuffer()
 
     private val attemptTimeout = Runnable { fail("no response in ${ATTEMPT_TIMEOUT_MS / 1000}s") }
     private val nextAttempt = Runnable { connectNext() }
@@ -96,6 +99,7 @@ class BleConnection(
         mtu = 23
         outQueue.clear()
         writing = false
+        lines.clear()
         gatt?.let {
             it.disconnect()
             it.close() // close() every time, or Android leaks GATT clients and starts failing with status 133
@@ -246,8 +250,30 @@ class BleConnection(
         }
     }
 
-    // Raw chunks as text; splitting into lines / parsing JSON comes in a later phase.
+    // The log shows raw chunks; complete lines go to onLine.
     private fun received(g: BluetoothGatt, bytes: ByteArray) = onMain(g) {
         LogStore.watch(String(bytes, Charsets.UTF_8).trimEnd())
+        lines.feed(bytes).forEach(onLine)
     }
+}
+
+/** Joins MTU-sized chunks into newline-terminated lines. Bytes, not chars, so a UTF-8 char split across chunks survives. */
+class LineBuffer {
+    private val buf = java.io.ByteArrayOutputStream()
+
+    fun feed(bytes: ByteArray): List<String> {
+        val out = mutableListOf<String>()
+        for (b in bytes) {
+            if (b == '\n'.code.toByte()) {
+                out += String(buf.toByteArray(), Charsets.UTF_8).trimEnd('\r')
+                buf.reset()
+            } else {
+                if (buf.size() >= 4096) buf.reset() // a watch that never sends a newline must not grow this forever
+                buf.write(b.toInt())
+            }
+        }
+        return out
+    }
+
+    fun clear() = buf.reset()
 }

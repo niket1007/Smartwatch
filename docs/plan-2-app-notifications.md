@@ -58,3 +58,5 @@ Work profile: the Apps screen lists personal and work apps (work ones marked "(W
 - Dismiss sync (phone removes a notification, watch removes it too): not planned, add if wanted.
 - Phone-call notifications come from the dialer app, so `Calls` is only a label here; real call state would be a separate `type:"call"` message, not in this plan.
 - Message content leaves the phone only over the BLE link to the paired watch.
+
+Full message list: [protocol.md](protocol.md).

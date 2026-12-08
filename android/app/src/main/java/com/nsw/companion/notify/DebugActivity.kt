@@ -5,15 +5,19 @@ import android.os.Bundle
 import android.text.InputType
 import android.widget.EditText
 import com.nsw.companion.bluetooth.BleService
+import com.nsw.companion.call.callJson
 import com.nsw.companion.log.LogStore
 import com.nsw.companion.ui.filledButton
+import com.nsw.companion.ui.horizontal
 import com.nsw.companion.ui.label
 import com.nsw.companion.ui.padForSystemBars
+import com.nsw.companion.ui.share
 import com.nsw.companion.ui.stack
+import com.nsw.companion.ui.textButton
 import com.nsw.companion.ui.vertical
 import android.widget.ScrollView
 
-/** Send a made-up app notification to the watch, through the same path as real ones. */
+/** Send a made-up app notification or call status to the watch, through the same path as real ones. */
 class DebugActivity : Activity() {
     private var nextId = 1
 
@@ -48,6 +52,24 @@ class DebugActivity : Activity() {
                 result.text = err ?: "Sent. See Logs."
             }, 16)
             stack(result, 8)
+
+            // Mock call: one button per status, in the order a real call goes. The watch's ACCEPT / END
+            // replies show in Logs; with no real call they only log "no call to end".
+            val callName = input("Caller name", "Alice")
+            val callNumber = input("Number", "+491234")
+            val callResult = label(dim = true)
+            fun callButton(status: String) = textButton(status) {
+                val err = BleService.send(callJson(status, callNumber.text.toString(), callName.text.toString()))
+                callResult.text = err ?: "Sent $status. See Logs."
+            }
+            stack(label("Debug: mock call", 26f, bold = true), 32)
+            stack(label("Sent to the watch like a real call status.", dim = true), 4)
+            stack(callName, 16)
+            stack(callNumber, 8)
+            stack(horizontal().apply {
+                listOf("INCOMING", "ACCEPT", "OUTGOING", "END").forEach { share(callButton(it)) }
+            }, 16)
+            stack(callResult, 8)
         }
         setContentView(ScrollView(this).apply { addView(column); padForSystemBars(extraDp = 20) })
     }

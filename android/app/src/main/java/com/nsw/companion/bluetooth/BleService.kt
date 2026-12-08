@@ -13,8 +13,12 @@ import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
+import android.telephony.TelephonyManager
+import com.nsw.companion.call.Calls
 import com.nsw.companion.home.MainActivity
 import com.nsw.companion.log.LogStore
+import org.json.JSONException
+import org.json.JSONObject
 
 /**
  * Foreground service that owns the watch connection, so it survives the app being closed or swiped away.
@@ -95,7 +99,7 @@ class BleService : Service() {
     override fun onCreate() {
         super.onCreate()
         LogStore.init(this) // the service can start at boot without any screen opening first
-        connection = BleConnection(this, ::setStatus)
+        connection = BleConnection(this, ::setStatus, ::onWatchLine)
 
         getSystemService(NotificationManager::class.java).createNotificationChannel(
             NotificationChannel(CHANNEL_ID, "Watch connection", NotificationManager.IMPORTANCE_LOW)
@@ -111,9 +115,20 @@ class BleService : Service() {
             return
         }
 
-        val filter = IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED)
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(adapterReceiver, filter, RECEIVER_NOT_EXPORTED)
-        else registerReceiver(adapterReceiver, filter)
+        listen(adapterReceiver, BluetoothAdapter.ACTION_STATE_CHANGED)
+        listen(Calls.receiver, TelephonyManager.ACTION_PHONE_STATE_CHANGED) // delivered only once Phone permission is granted
+    }
+
+    private fun listen(receiver: BroadcastReceiver, action: String) {
+        val filter = IntentFilter(action)
+        if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED)
+        else registerReceiver(receiver, filter)
+    }
+
+    /** A JSON line from the watch. */
+    private fun onWatchLine(line: String) {
+        val json = try { JSONObject(line) } catch (e: JSONException) { return }
+        if (json.optString("type").equals("call", ignoreCase = true)) Calls.onWatch(this, json.optString("n"))
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -130,6 +145,7 @@ class BleService : Service() {
         live = null
         if (foreground) {
             unregisterReceiver(adapterReceiver)
+            unregisterReceiver(Calls.receiver)
             connection.stop()
             stopForeground(STOP_FOREGROUND_REMOVE)
         }
@@ -140,6 +156,7 @@ class BleService : Service() {
 
     private fun setStatus(newState: BleState, s: String) {
         publish(newState, s)
+        if (newState == BleState.CONNECTED) Calls.resend()
         getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(s))
     }
 
