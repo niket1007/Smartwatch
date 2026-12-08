@@ -27,6 +27,7 @@ import android.view.View
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
+import com.nsw.companion.alarm.AlarmsActivity
 import com.nsw.companion.bluetooth.BleConnection
 import com.nsw.companion.bluetooth.BleService
 import com.nsw.companion.bluetooth.BleState
@@ -121,6 +122,12 @@ class MainActivity : Activity() {
             }, 8)
         }
 
+        val alarmCard = horizontal().apply {
+            card()
+            share(label("Alarms", 17f, bold = true))
+            addView(textButton("Open") { startActivity(Intent(this@MainActivity, AlarmsActivity::class.java)) })
+        }
+
         val pairCard = vertical().apply {
             card()
             addView(horizontal().apply {
@@ -136,6 +143,7 @@ class MainActivity : Activity() {
             stack(statusCard, 16)
             stack(actions, 8)
             stack(notifyCard, 24)
+            stack(alarmCard, 24)
             stack(pairCard, 24)
         }
         val root = ScrollView(this).apply { addView(column) }

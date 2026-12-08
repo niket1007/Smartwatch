@@ -14,6 +14,7 @@ import android.content.pm.ServiceInfo
 import android.os.Build
 import android.os.IBinder
 import android.telephony.TelephonyManager
+import com.nsw.companion.alarm.Alarms
 import com.nsw.companion.call.Calls
 import com.nsw.companion.home.MainActivity
 import com.nsw.companion.log.LogStore
@@ -134,6 +135,7 @@ class BleService : Service() {
             "call" -> Calls.onWatch(this, json.optString("act"))
             "weather" -> Weather.onWatch(this)
             "music" -> Music.onWatch(this, json.optString("act"))
+            "alarm" -> Alarms.onWatch(this, json.optString("act"))
         }
     }
 

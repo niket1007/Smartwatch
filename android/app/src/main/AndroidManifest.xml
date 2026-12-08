@@ -43,6 +43,7 @@
         <activity android:name=".log.LogActivity" />
         <activity android:name=".notify.AppsActivity" />
         <activity android:name=".notify.DebugActivity" />
+        <activity android:name=".alarm.AlarmsActivity" />
 
         <service
             android:name=".notify.NotifyListener"

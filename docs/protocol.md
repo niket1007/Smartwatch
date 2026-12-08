@@ -76,7 +76,28 @@ Numbers may have decimals. If the phone can't get a location or the weather, it 
 - `STOPPED` always means no song: `track` and `artist` are empty. `PAUSED` means a song is loaded but not playing.
 - When the watch connects, the phone resends the last line.
 
+### `alarm`: the alarm list, the reply to the watch's `alarm` `sync`
+```json
+{"type":"alarm","list":[{"h":7,"m":30,"days":31,"label":"Work"},{"h":9,"m":0,"days":0,"label":""}]}
+```
+| Field | Meaning |
+|---|---|
+| `h` / `m` | Hour 0–23, minute 0–59, watch local time. |
+| `days` | Repeat days as bits: Mon=1, Tue=2, Wed=4, Thu=8, Fri=16, Sat=32, Sun=64. `0` = once: rings the next time `h:m` comes round, then the watch drops it from its list. |
+| `label` | Max 20 chars, may be empty. |
+
+- Only enabled alarms, at most 5. Every alarm in `list` rings. An empty `list` clears the watch's alarms.
+- The watch replaces its whole list each time. No ids, no merging.
+- Sent as the reply to `sync`, and whenever the user changes any alarm in the app while the watch is connected. Not sent on connect: the watch asks.
+- The phone switches a once alarm off itself when its time passes, so it isn't sent again after the watch dropped it.
+
 ## Watch → phone
+
+### `alarm`: ask for the alarm list
+```json
+{"type":"alarm","act":"sync"}
+```
+The phone answers with an `alarm` line straight away. Any other `act` is written to the phone's log and ignored.
 
 ### `weather`: ask for the current weather
 ```json
