@@ -32,6 +32,8 @@ import com.nsw.companion.bluetooth.BleService
 import com.nsw.companion.bluetooth.BleState
 import com.nsw.companion.log.LogActivity
 import com.nsw.companion.log.LogStore
+import com.nsw.companion.notify.AppsActivity
+import com.nsw.companion.notify.DebugActivity
 import com.nsw.companion.ui.card
 import com.nsw.companion.ui.dot
 import com.nsw.companion.ui.filledButton
@@ -62,6 +64,7 @@ class MainActivity : Activity() {
     private lateinit var watchView: TextView
     private lateinit var infoView: TextView
     private lateinit var results: LinearLayout
+    private lateinit var accessView: TextView
 
     private var scanning = false
     private val found = mutableSetOf<String>()
@@ -99,6 +102,18 @@ class MainActivity : Activity() {
             share(textButton("Forget") { forget() })
         }
 
+        accessView = label(dim = true)
+        val notifyCard = vertical().apply {
+            card()
+            addView(label("Notifications", 17f, bold = true))
+            stack(accessView, 4)
+            stack(horizontal().apply {
+                share(textButton("Apps") { startActivity(Intent(this@MainActivity, AppsActivity::class.java)) })
+                share(textButton("Access") { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) })
+                share(textButton("Debug") { startActivity(Intent(this@MainActivity, DebugActivity::class.java)) })
+            }, 8)
+        }
+
         val pairCard = vertical().apply {
             card()
             addView(horizontal().apply {
@@ -113,6 +128,7 @@ class MainActivity : Activity() {
             stack(header)
             stack(statusCard, 16)
             stack(actions, 8)
+            stack(notifyCard, 24)
             stack(pairCard, 24)
         }
         val root = ScrollView(this).apply { addView(column) }
@@ -131,6 +147,10 @@ class MainActivity : Activity() {
         BleService.statusListeners += statusListener
         showStatus(BleService.state, BleService.status)
         refreshWatch()
+        val granted = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
+            ?.contains(packageName) == true
+        accessView.text = if (granted) "Notification access: granted"
+                          else "Notification access: not granted. Tap Access and allow NSW Companion."
     }
 
     override fun onStop() {

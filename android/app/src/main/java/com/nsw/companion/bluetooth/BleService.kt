@@ -36,6 +36,15 @@ class BleService : Service() {
             private set
         val statusListeners = mutableListOf<(BleState, String) -> Unit>()
 
+        private var live: BleConnection? = null
+
+        /** Send one JSON line to the watch and log it. Returns null on success, else the reason. Main thread only. */
+        fun send(json: String): String? {
+            val err = (live ?: return "Watch service not running").send(json)
+            LogStore.phone(if (err == null) json else "Not sent: $err")
+            return err
+        }
+
         private fun prefs(ctx: Context) = ctx.getSharedPreferences("ble", Context.MODE_PRIVATE)
 
         fun savedAddress(ctx: Context): String? = prefs(ctx).getString(KEY_ADDRESS, null)
@@ -94,6 +103,7 @@ class BleService : Service() {
         try {
             startForeground(NOTIFICATION_ID, notification(status), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
             foreground = true
+            live = connection
         } catch (e: Exception) {
             // Typically: Bluetooth permission not granted yet (e.g. started at boot before first app launch).
             publish(BleState.FAILED, "Cannot run in background: ${e.message}")
@@ -117,6 +127,7 @@ class BleService : Service() {
     }
 
     override fun onDestroy() {
+        live = null
         if (foreground) {
             unregisterReceiver(adapterReceiver)
             connection.stop()

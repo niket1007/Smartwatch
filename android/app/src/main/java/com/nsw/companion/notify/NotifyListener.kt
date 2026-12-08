@@ -1,0 +1,34 @@
+package com.nsw.companion.notify
+
+import android.app.Notification
+import android.content.pm.PackageManager
+import android.os.Process
+import android.service.notification.NotificationListenerService
+import android.service.notification.StatusBarNotification
+import com.nsw.companion.bluetooth.BleService
+import com.nsw.companion.log.LogStore
+
+/** Forwards notifications of the apps enabled in the Apps screen. Needs "Notification access" granted by the user. */
+class NotifyListener : NotificationListenerService() {
+
+    override fun onNotificationPosted(sbn: StatusBarNotification) {
+        val pkg = sbn.packageName
+        val n = sbn.notification
+        val skip = Notification.FLAG_GROUP_SUMMARY or Notification.FLAG_ONGOING_EVENT
+        val key = NotifySettings.appKey(this, pkg, sbn.user)
+        if (pkg == packageName || (n.flags and skip) != 0 || !NotifySettings.isEnabled(this, key)) return
+
+        val title = n.extras.getCharSequence(Notification.EXTRA_TITLE)?.toString().orEmpty()
+        val body = n.extras.getCharSequence(Notification.EXTRA_TEXT)?.toString().orEmpty()
+        if (title.isEmpty() && body.isEmpty()) return
+
+        // A work-profile app is not visible to the personal profile's PackageManager, hence the fallback to the package name.
+        var app = try {
+            packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
+        } catch (e: PackageManager.NameNotFoundException) { pkg }
+        if (sbn.user != Process.myUserHandle()) app += " (Work)"
+
+        LogStore.init(this) // this service can be started by the system before any screen opens
+        BleService.send(notifyJson(sbn.key.hashCode(), app, title, body, NotifySettings.group(this, key)))
+    }
+}

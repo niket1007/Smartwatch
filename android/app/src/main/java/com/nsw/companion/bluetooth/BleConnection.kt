@@ -37,8 +37,10 @@ class BleConnection(
     companion object {
         // Nordic UART service, as advertised by the watch firmware (src/Bluetooth/bluetooth_manager.h).
         val SERVICE_UUID: UUID = UUID.fromString("6E400001-B5A3-F393-E0A9-E50E24DCCA9E")
-        /** Watch -> phone (NOTIFY). Phone -> watch writes go to 6E400002, used from a later phase. */
+        /** Watch -> phone (NOTIFY). */
         val WATCH_TX_UUID: UUID = UUID.fromString("6E400003-B5A3-F393-E0A9-E50E24DCCA9E")
+        /** Phone -> watch (WRITE). */
+        val WATCH_RX_UUID: UUID = UUID.fromString("6E400002-B5A3-F393-E0A9-E50E24DCCA9E")
         private val CCCD_UUID: UUID = UUID.fromString("00002902-0000-1000-8000-00805f9b34fb")
 
         const val MAX_ATTEMPTS = 10
@@ -53,6 +55,10 @@ class BleConnection(
     private var address: String? = null
     private var attempt = 0
     private var connected = false
+    private var rx: BluetoothGattCharacteristic? = null
+    private var mtu = 23
+    private val outQueue = ArrayDeque<ByteArray>()
+    private var writing = false
 
     private val attemptTimeout = Runnable { fail("no response in ${ATTEMPT_TIMEOUT_MS / 1000}s") }
     private val nextAttempt = Runnable { connectNext() }
@@ -86,6 +92,10 @@ class BleConnection(
         handler.removeCallbacks(attemptTimeout)
         handler.removeCallbacks(nextAttempt)
         connected = false
+        rx = null
+        mtu = 23
+        outQueue.clear()
+        writing = false
         gatt?.let {
             it.disconnect()
             it.close() // close() every time, or Android leaks GATT clients and starts failing with status 133
@@ -151,6 +161,7 @@ class BleConnection(
             val ch = g.getService(SERVICE_UUID)?.getCharacteristic(WATCH_TX_UUID)
                 ?: return@onMain fail("watch UART service not found")
             val cccd = ch.getDescriptor(CCCD_UUID) ?: return@onMain fail("notify descriptor missing")
+            rx = g.getService(SERVICE_UUID)?.getCharacteristic(WATCH_RX_UUID) // not fatal: send() reports it
             LogStore.watch("Services discovered")
 
             g.setCharacteristicNotification(ch, true)
@@ -175,7 +186,16 @@ class BleConnection(
         override fun onMtuChanged(g: BluetoothGatt, mtu: Int, status: Int) = onMain(g) {
             // A refused MTU is not fatal: the link still works with the default 23-byte MTU.
             LogStore.watch("MTU = $mtu (status $status)")
+            if (status == BluetoothGatt.GATT_SUCCESS) this@BleConnection.mtu = mtu
             onReady()
+        }
+
+        override fun onCharacteristicWrite(g: BluetoothGatt, ch: BluetoothGattCharacteristic, status: Int) = onMain(g) {
+            writing = false
+            if (status == BluetoothGatt.GATT_SUCCESS) pump() else {
+                outQueue.clear()
+                LogStore.phone("Write failed (status $status)")
+            }
         }
 
         // Android 13+ delivers data here.
@@ -188,6 +208,41 @@ class BleConnection(
         @Suppress("DEPRECATION")
         override fun onCharacteristicChanged(g: BluetoothGatt, ch: BluetoothGattCharacteristic) {
             if (Build.VERSION.SDK_INT < 33) received(g, ch.value.copyOf())
+        }
+    }
+
+    /**
+     * Send one JSON line to the watch: text + "\n", cut into MTU-sized writes sent one after another.
+     * Returns null when queued, or the reason it was not sent. Main thread only.
+     */
+    fun send(text: String): String? {
+        if (!connected) return "Not connected"
+        if (rx == null) return "Watch has no UART write characteristic"
+        val bytes = (text + "\n").toByteArray(Charsets.UTF_8)
+        val chunk = mtu - 3
+        for (i in bytes.indices step chunk) outQueue.addLast(bytes.copyOfRange(i, min(i + chunk, bytes.size)))
+        pump()
+        return null
+    }
+
+    @Suppress("DEPRECATION") // pre-33 write API is the only one on Android 12
+    private fun pump() {
+        if (writing) return
+        val g = gatt ?: return
+        val ch = rx ?: return
+        val part = outQueue.removeFirstOrNull() ?: return
+        val type = if (ch.properties and BluetoothGattCharacteristic.PROPERTY_WRITE != 0)
+            BluetoothGattCharacteristic.WRITE_TYPE_DEFAULT else BluetoothGattCharacteristic.WRITE_TYPE_NO_RESPONSE
+        val started = if (Build.VERSION.SDK_INT >= 33) {
+            g.writeCharacteristic(ch, part, type) == BluetoothStatusCodes.SUCCESS
+        } else {
+            ch.writeType = type
+            ch.value = part
+            g.writeCharacteristic(ch)
+        }
+        if (started) writing = true else {
+            outQueue.clear()
+            LogStore.phone("Write could not start")
         }
     }
 
