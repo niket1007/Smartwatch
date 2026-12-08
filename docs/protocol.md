@@ -62,6 +62,20 @@ Sent for apps switched on in the app's Apps screen. Missed calls arrive this way
 
 Numbers may have decimals. If the phone can't get a location or the weather, it sends nothing and writes the reason to its log.
 
+### `music`: the phone's media player changed
+```json
+{"type":"music","state":"PLAYING","track":"Song","artist":"Band"}
+```
+| Field | Meaning |
+|---|---|
+| `state` | `PLAYING`, `PAUSED` or `STOPPED` (no player, or the player stopped). |
+| `track` | Song title, max 64 chars. Empty if the player doesn't say. |
+| `artist` | Max 64 chars. Empty if the player doesn't say. |
+
+- Sent when the track or state changes, from whichever app is playing (else the most recent player). Needs Notification access.
+- `STOPPED` always means no song: `track` and `artist` are empty. `PAUSED` means a song is loaded but not playing.
+- When the watch connects, the phone resends the last line.
+
 ## Watch → phone
 
 ### `weather`: ask for the current weather
@@ -80,3 +94,15 @@ The phone answers with a `weather` line, usually within a few seconds.
 | `END` | Rejects the ringing call, or hangs up the ongoing one. |
 
 Anything else is written to the phone's log and ignored. The phone reports the result as a normal `call` status (`ACCEPT` or `END`).
+
+### `music`: control the phone's media player
+```json
+{"type":"music","act":"PLAY"}
+```
+| `act` | Phone does |
+|---|---|
+| `PLAY` / `PAUSE` | Plays / pauses the current player. |
+| `NEXT` / `PREV` | Next / previous track. |
+| `VOLUP` / `VOLDOWN` | Media volume one step up / down (also without a player). |
+
+Anything else is written to the phone's log and ignored. Play/pause/track changes come back as a normal `music` line; volume changes send nothing.

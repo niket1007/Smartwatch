@@ -7,6 +7,7 @@ import android.widget.EditText
 import com.nsw.companion.bluetooth.BleService
 import com.nsw.companion.call.callJson
 import com.nsw.companion.log.LogStore
+import com.nsw.companion.music.musicJson
 import com.nsw.companion.ui.filledButton
 import com.nsw.companion.ui.horizontal
 import com.nsw.companion.ui.label
@@ -103,6 +104,24 @@ class DebugActivity : Activity() {
                 })
             }, 16)
             stack(weatherResult, 8)
+
+            // Mock music: one button per state. The watch's controls show in Logs and act on the real player.
+            val track = input("Track", "Test song")
+            val artist = input("Artist", "Test artist")
+            val musicResult = label(dim = true)
+            stack(label("Debug: mock music", 26f, bold = true), 32)
+            stack(label("Sent to the watch like a real player change.", dim = true), 4)
+            stack(track, 16)
+            stack(artist, 8)
+            stack(horizontal().apply {
+                listOf("PLAYING", "PAUSED", "STOPPED").forEach { state ->
+                    share(textButton(state) {
+                        val err = BleService.send(musicJson(state, track.text.toString(), artist.text.toString()))
+                        musicResult.text = err ?: "Sent $state. See Logs."
+                    })
+                }
+            }, 16)
+            stack(musicResult, 8)
         }
         setContentView(ScrollView(this).apply { addView(column); padForSystemBars(extraDp = 20) })
     }

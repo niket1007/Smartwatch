@@ -7,9 +7,18 @@ import android.service.notification.NotificationListenerService
 import android.service.notification.StatusBarNotification
 import com.nsw.companion.bluetooth.BleService
 import com.nsw.companion.log.LogStore
+import com.nsw.companion.music.Music
 
 /** Forwards notifications of the apps enabled in the Apps screen. Needs "Notification access" granted by the user. */
 class NotifyListener : NotificationListenerService() {
+
+    // Notification access also unlocks other apps' media sessions: music runs exactly while access is granted.
+    override fun onListenerConnected() {
+        LogStore.init(this)
+        Music.start(this)
+    }
+
+    override fun onListenerDisconnected() = Music.stop(this)
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
         val pkg = sbn.packageName

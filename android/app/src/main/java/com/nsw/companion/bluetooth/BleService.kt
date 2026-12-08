@@ -17,6 +17,7 @@ import android.telephony.TelephonyManager
 import com.nsw.companion.call.Calls
 import com.nsw.companion.home.MainActivity
 import com.nsw.companion.log.LogStore
+import com.nsw.companion.music.Music
 import com.nsw.companion.weather.Weather
 import org.json.JSONException
 import org.json.JSONObject
@@ -132,6 +133,7 @@ class BleService : Service() {
         when (json.optString("type").lowercase()) {
             "call" -> Calls.onWatch(this, json.optString("act"))
             "weather" -> Weather.onWatch(this)
+            "music" -> Music.onWatch(this, json.optString("act"))
         }
     }
 
@@ -176,7 +178,10 @@ class BleService : Service() {
 
     private fun setStatus(newState: BleState, s: String) {
         publish(newState, s)
-        if (newState == BleState.CONNECTED) Calls.resend()
+        if (newState == BleState.CONNECTED) {
+            Calls.resend()
+            Music.resend()
+        }
         getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(s))
     }
 
