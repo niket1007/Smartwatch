@@ -58,6 +58,8 @@ class MainActivity : Activity() {
         add(Manifest.permission.READ_CALL_LOG)
         add(Manifest.permission.READ_CONTACTS)
         add(Manifest.permission.ANSWER_PHONE_CALLS)
+        // Weather, optional: city-level location is enough.
+        add(Manifest.permission.ACCESS_COARSE_LOCATION)
     }.toTypedArray()
 
     private val handler = Handler(Looper.getMainLooper())

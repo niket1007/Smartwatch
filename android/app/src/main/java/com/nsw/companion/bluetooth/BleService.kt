@@ -17,6 +17,7 @@ import android.telephony.TelephonyManager
 import com.nsw.companion.call.Calls
 import com.nsw.companion.home.MainActivity
 import com.nsw.companion.log.LogStore
+import com.nsw.companion.weather.Weather
 import org.json.JSONException
 import org.json.JSONObject
 
@@ -105,7 +106,7 @@ class BleService : Service() {
             NotificationChannel(CHANNEL_ID, "Watch connection", NotificationManager.IMPORTANCE_LOW)
         )
         try {
-            startForeground(NOTIFICATION_ID, notification(status), ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE)
+            startForegroundTypes()
             foreground = true
             live = connection
         } catch (e: Exception) {
@@ -128,7 +129,25 @@ class BleService : Service() {
     /** A JSON line from the watch. */
     private fun onWatchLine(line: String) {
         val json = try { JSONObject(line) } catch (e: JSONException) { return }
-        if (json.optString("type").equals("call", ignoreCase = true)) Calls.onWatch(this, json.optString("act"))
+        when (json.optString("type").lowercase()) {
+            "call" -> Calls.onWatch(this, json.optString("act"))
+            "weather" -> Weather.onWatch(this)
+        }
+    }
+
+    /**
+     * The location type lets weather read the location while the app is in the background. Android refuses it
+     * without the Location permission or when started from the background (boot): then connect without it, and
+     * weather works only while the app is open, until the next Connect tap upgrades it (onStartCommand).
+     */
+    private fun startForegroundTypes() {
+        val n = notification(status)
+        val ble = ServiceInfo.FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
+        try {
+            startForeground(NOTIFICATION_ID, n, ble or ServiceInfo.FOREGROUND_SERVICE_TYPE_LOCATION)
+        } catch (e: SecurityException) {
+            startForeground(NOTIFICATION_ID, n, ble)
+        }
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
@@ -137,6 +156,7 @@ class BleService : Service() {
             stopSelf()
             return START_NOT_STICKY
         }
+        runCatching { startForegroundTypes() } // add the location type if it is allowed now
         connection.start(address)
         return START_STICKY
     }

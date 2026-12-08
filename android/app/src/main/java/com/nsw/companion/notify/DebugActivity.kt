@@ -15,7 +15,10 @@ import com.nsw.companion.ui.share
 import com.nsw.companion.ui.stack
 import com.nsw.companion.ui.textButton
 import com.nsw.companion.ui.vertical
+import com.nsw.companion.weather.Weather
+import com.nsw.companion.weather.weatherJson
 import android.widget.ScrollView
+import org.json.JSONObject
 
 /** Send a made-up app notification or call status to the watch, through the same path as real ones. */
 class DebugActivity : Activity() {
@@ -70,6 +73,36 @@ class DebugActivity : Activity() {
                 listOf("INCOMING", "ACCEPT", "OUTGOING", "END").forEach { share(callButton(it)) }
             }, 16)
             stack(callResult, 8)
+
+            // Mock weather: edit and send, or Fetch to fill the fields from the real location + Open-Meteo.
+            val w = linkedMapOf(
+                "temp" to input("Temp °C", "24.3"), "hi" to input("High °C", "29"), "lo" to input("Low °C", "18"),
+                "hum" to input("Humidity %", "62"), "rain" to input("Rain %", "40"), "wind" to input("Wind km/h", "11"),
+                "txt" to input("Condition", "Partly cloudy"), "loc" to input("Location", "Pune"),
+            )
+            val weatherResult = label(dim = true)
+            fun num(k: String) = w.getValue(k).text.toString().toDoubleOrNull() ?: 0.0
+            stack(label("Debug: weather", 26f, bold = true), 32)
+            stack(label("Fetch fills the fields from the phone's location. Send sends what is in them.", dim = true), 4)
+            w.values.forEachIndexed { i, field -> stack(field, if (i == 0) 16 else 8) }
+            stack(horizontal().apply {
+                share(textButton("Fetch") {
+                    weatherResult.text = "Fetching..."
+                    Weather.fetch(this@DebugActivity) { r ->
+                        r.onSuccess { json ->
+                            val j = JSONObject(json)
+                            w.forEach { (k, field) -> field.setText(j.optString(k)) }
+                            weatherResult.text = "Fetched: $json"
+                        }.onFailure { weatherResult.text = "Fetch failed: ${it.message}" }
+                    }
+                })
+                share(filledButton("Send") {
+                    val err = BleService.send(weatherJson(num("temp"), num("hi"), num("lo"), num("hum"), num("rain"),
+                        num("wind"), w.getValue("txt").text.toString(), w.getValue("loc").text.toString()))
+                    weatherResult.text = err ?: "Sent. See Logs."
+                })
+            }, 16)
+            stack(weatherResult, 8)
         }
         setContentView(ScrollView(this).apply { addView(column); padForSystemBars(extraDp = 20) })
     }

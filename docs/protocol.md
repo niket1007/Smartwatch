@@ -46,7 +46,29 @@ Sent for apps switched on in the app's Apps screen. Missed calls arrive this way
   - `OUTGOING` → `END`
 - When the watch connects during a ringing or ongoing call, the phone resends the last status. A call that ended while the watch was disconnected sends nothing, so the watch should close its call screen when the link drops.
 
+### `weather`: current weather, the reply to the watch's `weather` request
+```json
+{"type":"weather","temp":24.3,"hi":29.1,"lo":18.6,"hum":62,"rain":40,"wind":11.2,"txt":"Partly cloudy","loc":"Pune"}
+```
+| Field | Meaning |
+|---|---|
+| `temp` | Current temperature, °C. |
+| `hi` / `lo` | Today's highest / lowest temperature, °C. |
+| `hum` | Current relative humidity, %. |
+| `rain` | Today's highest chance of precipitation, %. `0` where it isn't available. |
+| `wind` | Current wind speed at 10 m, km/h. |
+| `txt` | Condition text, e.g. `Clear`, `Partly cloudy`, `Rain`, `Thunderstorm`. |
+| `loc` | Town or city name, max 32 chars. Empty if it can't be looked up. |
+
+Numbers may have decimals. If the phone can't get a location or the weather, it sends nothing and writes the reason to its log.
+
 ## Watch → phone
+
+### `weather`: ask for the current weather
+```json
+{"type":"weather"}
+```
+The phone answers with a `weather` line, usually within a few seconds.
 
 ### `call`: act on the current call
 ```json
