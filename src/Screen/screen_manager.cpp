@@ -1,0 +1,212 @@
+#include "screen_manager.h"
+#include "Screen/Generated/ui.h"
+#include "Screen/Generated/screens.h"
+#include "Screen/Generated/actions.h"
+#include "Common/globals.h"
+
+// Screen Includes
+#include "Screen/Home/home_screen.h"
+#include "Screen/Menu/menu_screen.h"
+#include "Screen/Ble_Status/blestatus_screen.h"
+#include "Screen/Alarm/alarm_screen.h"
+#include "Screen/Calendar/calendar_screen.h"
+#include "Screen/Navigation/navigation_screen.h"
+#include "Screen/Call/call_screen.h"
+#include "Screen/Info/info_screen.h"
+#include "Screen/Music/music_screen.h"
+#include "Screen/Notification/notification_screen.h"
+#include "Screen/Weather/weather_screen.h"
+#include "Screen/Settings/settings_screen.h"
+#include "Screen/Brightness/brightness_screen.h"
+#include "Screen/Bluetooth/bluetooth_screen.h"
+#include "Screen/Wifi/wifi_screen.h"
+#include "Screen/Developer/developer_screen.h"
+#include "Screen/Stopwatch/stopwatch_screen.h"
+#include "Screen/NotificationShow/notification_show_screen.h"
+
+#include "freertos/FreeRTOS.h"
+#include "freertos/task.h"
+
+static constexpr const char *TAG = "SCREEN_MANAGER";
+
+esp_err_t ScreenManager::init()
+{
+    create_screens();
+
+    log_debug("EEZ Home Screen initialized");
+
+    return ESP_OK;
+}
+
+Screen *ScreenManager::get_screen_instance(int id)
+{
+    switch (id)
+    {
+    case SCREEN_ID_HOME:
+        return new HomeScreen();
+    case SCREEN_ID_MENU:
+        return new MenuScreen();
+    case SCREEN_ID_NOTIFICATION:
+        return new NotificationScreen();
+    case SCREEN_ID_WEATHER:
+        return new WeatherScreen();
+    case SCREEN_ID_CALENDAR:
+        return new CalendarScreen();
+    case SCREEN_ID_NAVIGATION:
+        return new NavigationScreen();
+    case SCREEN_ID_ALARM:
+        return new AlarmScreen();
+    case SCREEN_ID_MUSIC:
+        return new MusicScreen();
+    case SCREEN_ID_SETTINGS:
+        return new SettingsScreen();
+    case SCREEN_ID_INFO:
+        return new InfoScreen();
+    case SCREEN_ID_BLE_STATUS:
+        return new BleStatusScreen();
+    case SCREEN_ID_CALL:
+        return new CallScreen();
+    case SCREEN_ID_BLUETOOTH:
+        return new BluetoothScreen();
+    case SCREEN_ID_WIFI:
+        return new WifiScreen();
+    case SCREEN_ID_BRIGHTNESS:
+        return new BrightnessScreen();
+    case SCREEN_ID_DEVELOPER:
+        return new DeveloperScreen();
+    case SCREEN_ID_STOPWATCH:
+        return new StopwatchScreen();
+    case SCREEN_ID_NOTIFICATION_SHOW:
+        return new NotificationShowScreen();
+    default:
+        return new HomeScreen();
+    }
+}
+
+esp_err_t ScreenManager::load_default_screen()
+{
+    current_screen_id = SCREEN_ID_HOME;
+
+    loadScreen(SCREEN_ID_HOME);
+
+    current_screen = get_screen_instance(current_screen_id);
+
+    if (current_screen == nullptr)
+    {
+        log_error("Failed to create HomeScreen");
+        return ESP_ERR_NO_MEM;
+    }
+
+    return current_screen->on_enter();
+}
+
+esp_err_t ScreenManager::change_screen(int new_screen_id)
+{
+    if (transition_running_)
+    {
+        log_warning("Screen transition already in progress");
+        return ESP_ERR_INVALID_STATE;
+    }
+
+    if (new_screen_id == current_screen_id)
+    {
+        return ESP_OK;
+    }
+
+    transition_running_ = true;
+
+    Screen *new_screen = get_screen_instance(new_screen_id);
+
+    if (new_screen == nullptr)
+    {
+        log_error(
+            "Failed to create screen: %d",
+            new_screen_id);
+
+        transition_running_ = false;
+        return ESP_ERR_NOT_FOUND;
+    }
+
+    if (current_screen != nullptr)
+    {
+        esp_err_t err = current_screen->on_exit();
+
+        if (err != ESP_OK)
+        {
+            delete new_screen;
+            transition_running_ = false;
+            return err;
+        }
+    }
+
+    loadScreen(static_cast<ScreensEnum>(new_screen_id));
+
+    delete current_screen;
+
+    current_screen = new_screen;
+    current_screen_id = new_screen_id;
+
+    esp_err_t err = current_screen->on_enter();
+
+    transition_running_ = false;
+
+    return err;
+}
+
+esp_err_t ScreenManager::handle_events(uint32_t events)
+{
+    if ((events & BACK_TO_HOME_EVENT) &&
+        (current_screen_id != SCREEN_ID_HOME))
+    {
+        return change_screen(SCREEN_ID_HOME);
+    }
+
+    if ((current_screen_id == SCREEN_ID_HOME || current_screen_id == SCREEN_ID_MENU) &&
+        (events & (SWIPE_LEFT_EVENT | SWIPE_RIGHT_EVENT)))
+    {
+        return change_screen(
+            current_screen_id == SCREEN_ID_HOME ? SCREEN_ID_MENU : SCREEN_ID_HOME);
+    }
+
+    if (
+        (events & BLE_STATUS_EVENT) &&
+        (current_screen_id != SCREEN_ID_BLE_STATUS &&
+         current_screen_id != SCREEN_ID_BLUETOOTH))
+    {
+        return change_screen(SCREEN_ID_BLE_STATUS);
+    }
+
+    if ((events & CALL_SCREEN_EVENT) && (current_screen_id != SCREEN_ID_CALL))
+    {
+        return change_screen(SCREEN_ID_CALL);
+    }
+
+    if (current_screen != nullptr)
+        return current_screen->handle_events(events);
+
+    return ESP_OK;
+}
+
+// LVGL Gesture Event
+void action_gesture_func(lv_event_t *e)
+{
+    lv_dir_t dir = lv_indev_get_gesture_dir(lv_indev_active());
+
+    uint32_t event = 0;
+    switch (dir)
+    {
+    case LV_DIR_LEFT:
+        event = SWIPE_LEFT_EVENT;
+        break;
+    case LV_DIR_RIGHT:
+        event = SWIPE_RIGHT_EVENT;
+        break;
+    default:
+        break;
+    }
+
+    if (event != 0 && gui_task_handle != nullptr)
+    {
+        xTaskNotify(gui_task_handle, event, eSetBits);
+    }
+}
