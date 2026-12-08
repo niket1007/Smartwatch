@@ -1,8 +1,0 @@
-source "C:/Users/user/.platformio/packages/framework-espidf/components/bootloader/Kconfig.projbuild"
-source "C:/Users/user/.platformio/packages/framework-espidf/components/esp_app_format/Kconfig.projbuild"
-source "C:/Users/user/.platformio/packages/framework-espidf/components/esp_rom/Kconfig.projbuild"
-source "C:/Users/user/.platformio/packages/framework-espidf/components/esptool_py/Kconfig.projbuild"
-source "C:/Users/user/.platformio/packages/framework-espidf/components/partition_table/Kconfig.projbuild"
-source "C:/Users/user/.platformio/packages/framework-arduinoespressif32/Kconfig.projbuild"
-source "C:/Github_repos/Smartwatch/managed_components/espressif__esp-sr/Kconfig.projbuild"
-source "C:/Github_repos/Smartwatch/managed_components/espressif__esp_rainmaker/Kconfig.projbuild"
