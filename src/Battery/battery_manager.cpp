@@ -125,7 +125,7 @@ esp_err_t BatteryManager::refresh()
     }
 
     if (bluetooth_manager.is_connected() &&
-        (std::abs(current_batt_percentage_ - last_sent_batt_percentage_) >= 2 ||
+        (std::abs(current_batt_percentage_ - last_sent_batt_percentage_) >= BLE_BATTERY_SEND_GAP ||
             curent_charging_status_ != last_sent_charging_))
     {
         if (bluetooth_manager.handle_events(SEND_BATTERY_DATA_EVENT) == ESP_OK)

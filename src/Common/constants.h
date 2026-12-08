@@ -88,3 +88,6 @@ constexpr int LOW_BATTERY_PERCENT = 20;
 
 // ----------------------- Power Management -----------
 constexpr bool LIGHT_SLEEP_ENABLE = true;
+
+// ----------------------- BLE BATTERY VARIABLE -----------
+constexpr int BLE_BATTERY_SEND_GAP = 5;
