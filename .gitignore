@@ -1,3 +1,5 @@
 managed_components/*
 sdkconfig.smartwatch
 icons/*
+.pio/*
+.vscode/*
