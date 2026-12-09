@@ -37,21 +37,17 @@ constexpr uint32_t SCREEN_ON_EVENT = 1U << 11;
 constexpr uint32_t SCREEN_OFF_EVENT = 1U << 12;
 constexpr uint32_t BOOT_BUTTON_CLICK_EVENT = 1U << 13;
 
-// TOUCH
-constexpr uint32_t TOUCH_DISABLED_EVENT = 1U << 14;
-constexpr uint32_t TOUCH_ENABLED_EVENT = 1U << 15;
-
 // WIFI
-constexpr uint32_t WIFI_CRED_STORED_EVENT = 1U << 16;
+constexpr uint32_t WIFI_CRED_STORED_EVENT = 1U << 14;
 
 // Update Timer
-constexpr uint32_t UPDATE_COUNTDOWN = 1U << 17;
+constexpr uint32_t UPDATE_COUNTDOWN = 1U << 15;
 
 // User Override Ble Update
-constexpr uint32_t BLUETOOTH_SETTINGS_UPDATE = 1U << 18;
+constexpr uint32_t BLUETOOTH_SETTINGS_UPDATE = 1U << 16;
 
 // MUSIC
-constexpr uint32_t MUSIC_SCREEN_UDPATE_EVENT = 1U << 19;
+constexpr uint32_t MUSIC_SCREEN_UDPATE_EVENT = 1U << 17;
 
 /*
 *   Other Events
@@ -90,6 +86,9 @@ constexpr uint32_t MUSIC_NEXT_EVENT = 1U << 15;
 constexpr uint32_t MUSIC_PREV_EVENT = 1U << 16;
 constexpr uint32_t MUSIC_PLAY_EVENT = 1U << 17;
 constexpr uint32_t MUSIC_PAUSE_EVENT = 1U << 18;
+
+constexpr uint32_t TOUCH_DISABLED_EVENT = 1U << 19;
+constexpr uint32_t TOUCH_ENABLED_EVENT = 1U << 20;
 
 
 // ---------------------- Timeout -----------------
