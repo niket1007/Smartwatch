@@ -3,11 +3,15 @@ package com.nsw.companion.notify
 import android.app.Activity
 import android.os.Bundle
 import android.text.InputType
+import android.widget.ArrayAdapter
 import android.widget.EditText
+import android.widget.Spinner
 import com.nsw.companion.bluetooth.BleService
 import com.nsw.companion.call.callJson
 import com.nsw.companion.log.LogStore
 import com.nsw.companion.music.musicJson
+import com.nsw.companion.nav.NAV_ACTIONS
+import com.nsw.companion.nav.navJson
 import com.nsw.companion.ui.filledButton
 import com.nsw.companion.ui.horizontal
 import com.nsw.companion.ui.label
@@ -21,7 +25,7 @@ import com.nsw.companion.weather.weatherJson
 import android.widget.ScrollView
 import org.json.JSONObject
 
-/** Send a made-up app notification or call status to the watch, through the same path as real ones. */
+/** Send a made-up app notification, call, weather, music or nav line to the watch, through the same path as real ones. */
 class DebugActivity : Activity() {
     private var nextId = 1
 
@@ -122,6 +126,33 @@ class DebugActivity : Activity() {
                 }
             }, 16)
             stack(musicResult, 8)
+
+            // Mock navigation: pick any action to check each watch icon. End sends the empty line Maps' end does.
+            val instr = input("Instruction", "High St towards Null St")
+            val distance = input("Distance (m)", "966").apply { inputType = InputType.TYPE_CLASS_NUMBER }
+            val eta = input("ETA (HH:MM)", "08:39")
+            val action = Spinner(this@DebugActivity).apply {
+                adapter = ArrayAdapter(context, android.R.layout.simple_spinner_dropdown_item, NAV_ACTIONS)
+            }
+            val navResult = label(dim = true)
+            stack(label("Debug: mock navigation", 26f, bold = true), 32)
+            stack(label("Sent to the watch like a Google Maps step.", dim = true), 4)
+            stack(instr, 16)
+            stack(distance, 8)
+            stack(eta, 8)
+            stack(label("Action", dim = true), 16)
+            stack(action)
+            stack(horizontal().apply {
+                share(textButton("End") {
+                    navResult.text = BleService.send(JSONObject().put("type", "nav").toString()) ?: "Sent end. See Logs."
+                })
+                share(filledButton("Send") {
+                    val err = BleService.send(navJson(instr.text.toString(), distance.text.toString().toIntOrNull() ?: 0,
+                        NAV_ACTIONS[action.selectedItemPosition], eta.text.toString()))
+                    navResult.text = err ?: "Sent. See Logs."
+                })
+            }, 16)
+            stack(navResult, 8)
         }
         setContentView(ScrollView(this).apply { addView(column); padForSystemBars(extraDp = 20) })
     }

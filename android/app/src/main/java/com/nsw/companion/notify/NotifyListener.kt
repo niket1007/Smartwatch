@@ -8,6 +8,7 @@ import android.service.notification.StatusBarNotification
 import com.nsw.companion.bluetooth.BleService
 import com.nsw.companion.log.LogStore
 import com.nsw.companion.music.Music
+import com.nsw.companion.nav.Nav
 
 /** Forwards notifications of the apps enabled in the Apps screen. Needs "Notification access" granted by the user. */
 class NotifyListener : NotificationListenerService() {
@@ -21,6 +22,7 @@ class NotifyListener : NotificationListenerService() {
     override fun onListenerDisconnected() = Music.stop(this)
 
     override fun onNotificationPosted(sbn: StatusBarNotification) {
+        if (Nav.isNav(sbn)) return Nav.posted(sbn) // ongoing, so it would be skipped below
         val pkg = sbn.packageName
         val n = sbn.notification
         val skip = Notification.FLAG_GROUP_SUMMARY or Notification.FLAG_ONGOING_EVENT
@@ -37,5 +39,9 @@ class NotifyListener : NotificationListenerService() {
         } catch (e: PackageManager.NameNotFoundException) { pkg }
         if (sbn.user != Process.myUserHandle()) app += " (Work)"
         BleService.send(notifyJson(sbn.key.hashCode(), app, title, body, NotifySettings.group(this, key)))
+    }
+
+    override fun onNotificationRemoved(sbn: StatusBarNotification) {
+        if (Nav.isNav(sbn)) Nav.removed()
     }
 }

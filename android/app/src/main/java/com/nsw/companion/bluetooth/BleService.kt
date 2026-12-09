@@ -19,6 +19,7 @@ import com.nsw.companion.call.Calls
 import com.nsw.companion.home.MainActivity
 import com.nsw.companion.log.LogStore
 import com.nsw.companion.music.Music
+import com.nsw.companion.nav.Nav
 import com.nsw.companion.weather.Weather
 import org.json.JSONException
 import org.json.JSONObject
@@ -181,6 +182,7 @@ class BleService : Service() {
         if (newState == BleState.CONNECTED) {
             Calls.resend()
             Music.resend()
+            Nav.resend()
         }
         getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, notification(s))
     }

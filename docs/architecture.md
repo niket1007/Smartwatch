@@ -133,7 +133,7 @@ Phone Bluetooth off → `onBluetoothOff()` drops the link without using an attem
 
 - `publish()` stores `state` / `status` and calls `BleService.onStatus` (set by `MainActivity` in `onStart`, cleared in `onStop`).
 - refreshes the foreground notification text;
-- on CONNECTED calls `Calls.resend()` and `Music.resend()`, so the watch catches up on a ringing call and the current song.
+- on CONNECTED calls `Calls.resend()`, `Music.resend()` and `Nav.resend()`, so the watch catches up on a ringing call, the current song and the current nav step.
 
 ## Sending and receiving
 

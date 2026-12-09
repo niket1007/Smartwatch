@@ -1,6 +1,6 @@
 # NSW watch ↔ phone JSON messages
 
-Every message between the phone and the watch is one JSON object on one line, ended by `\n`. The `type` field says what it is. The phone sends 6 types and the watch sends 5. How the app builds and routes these lines is described in [architecture.md](architecture.md).
+Every message between the phone and the watch is one JSON object on one line, ended by `\n`. The `type` field says what it is. The phone sends 7 types and the watch sends 5. How the app builds and routes these lines is described in [architecture.md](architecture.md).
 
 ## Transport
 
@@ -26,6 +26,7 @@ Every message between the phone and the watch is one JSON object on one line, en
 | Phone → watch | `music` | player track or state changes; resent on reconnect | `musicJson()` in `music/Music.kt` |
 | Phone → watch | `alarm` | reply to `sync`; any alarm edit while connected | `alarmsJson()` in `alarm/Alarms.kt` |
 | Phone → watch | `wifi` | user taps Save in Watch Wi-Fi | `wifiJson()` in `wifi/Wifi.kt` |
+| Phone → watch | `nav` | Google Maps navigation step changes; resent on reconnect | `navJson()` in `nav/Nav.kt` |
 | Watch → phone | `status` | watch battery reading | `Battery.onWatch()` |
 | Watch → phone | `alarm` | watch asks for the alarm list | `Alarms.onWatch()` |
 | Watch → phone | `weather` | watch asks for the weather | `Weather.onWatch()` |
@@ -174,6 +175,25 @@ Examples: `31` = weekdays, `96` = weekends, `127` = every day.
 - Sent only when the user taps Save and confirms, while the watch is connected. Not resent on connect.
 - The watch saves it, replacing any earlier network, and restarts.
 - The phone does not keep it, and its log shows `pass` as `***`.
+
+### `nav`: Google Maps navigation
+
+```json
+{"type":"nav","instr":"High St towards Null St","distance":966,"action":"continue","eta":"08:39"}
+```
+
+| Field | Type | Meaning |
+| --- | --- | --- |
+| `instr` | string, ≤ 64 chars | Instruction text from Maps. |
+| `distance` | int, metres | Distance to the next step; `0` if Maps doesn't show one. |
+| `action` | string | `continue`, `left`, `left_slight`, `left_sharp`, `right`, `right_slight`, `right_sharp`, `keep_left`, `keep_right`, `uturn_left`, `uturn_right`, `offroute`, `roundabout_left`, `roundabout_right`, `roundabout_straight`, `roundabout_uturn`, `finish`. The watch shows a generic icon for anything else. |
+| `eta` | string `HH:MM`, 24 h | Arrival time; empty if Maps doesn't show one. |
+
+- Read from Maps' ongoing navigation notification; needs Notification access. Not affected by the Apps screen.
+- `action` is guessed from English keywords in `instr` (`navAction()`).
+- Sent only when the line differs from the last one sent. Resent when the watch connects.
+- When navigation ends the phone sends `{"type":"nav"}` with no other fields: the watch closes its nav screen.
+- The phone log shows Maps' raw title/text/subtext for each change, to tune the parsing.
 
 ## Watch → phone
 
