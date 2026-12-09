@@ -30,7 +30,6 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.TextView
-import android.widget.Toast
 import com.nsw.companion.alarm.AlarmsActivity
 import com.nsw.companion.battery.BatteryActivity
 import com.nsw.companion.bluetooth.BleConnection
@@ -49,12 +48,13 @@ import com.nsw.companion.ui.padForSystemBars
 import com.nsw.companion.ui.share
 import com.nsw.companion.ui.stack
 import com.nsw.companion.ui.textButton
+import com.nsw.companion.ui.toast
 import com.nsw.companion.ui.vertical
 import com.nsw.companion.wifi.wifiError
 import com.nsw.companion.wifi.wifiJson
 
 /** Pick and pair the watch, start/stop the background connection, show its status. */
-@SuppressLint("MissingPermission") // every Bluetooth call is behind hasBluetoothPermission()
+@SuppressLint("MissingPermission") // every Bluetooth call is behind ready()
 class MainActivity : Activity() {
 
     private val permissions = buildList {
@@ -85,8 +85,6 @@ class MainActivity : Activity() {
     private val found = mutableSetOf<String>()
     private var pairingAddress: String? = null
     private var pairingName = ""
-
-    private val statusListener: (BleState, String) -> Unit = { state, text -> showStatus(state, text) }
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
@@ -179,16 +177,14 @@ class MainActivity : Activity() {
         root.padForSystemBars(extraDp = 20)
         setContentView(root)
 
-        val bondFilter = IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED)
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(bondReceiver, bondFilter, RECEIVER_NOT_EXPORTED)
-        else registerReceiver(bondReceiver, bondFilter)
+        registerReceiver(bondReceiver, IntentFilter(BluetoothDevice.ACTION_BOND_STATE_CHANGED), RECEIVER_NOT_EXPORTED)
 
         if (permissions.any { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) requestPermissions(permissions, 1)
     }
 
     override fun onStart() {
         super.onStart()
-        BleService.statusListeners += statusListener
+        BleService.onStatus = ::showStatus
         showStatus(BleService.state, BleService.status)
         refreshWatch()
         val granted = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
@@ -198,7 +194,7 @@ class MainActivity : Activity() {
     }
 
     override fun onStop() {
-        BleService.statusListeners -= statusListener
+        BleService.onStatus = null
         stopScan()
         super.onStop()
     }
@@ -359,12 +355,12 @@ class MainActivity : Activity() {
             .show()
     }
 
-    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
-
     // ---- helpers -----------------------------------------------------------
 
     private fun ready(): Boolean {
-        if (!hasBluetoothPermission()) {
+        // Notification permission is optional: without it the service still runs, the notification is just hidden.
+        val bt = listOf(Manifest.permission.BLUETOOTH_SCAN, Manifest.permission.BLUETOOTH_CONNECT)
+        if (bt.any { checkSelfPermission(it) != PackageManager.PERMISSION_GRANTED }) {
             requestPermissions(permissions, 1)
             return false
         }
@@ -374,12 +370,6 @@ class MainActivity : Activity() {
         }
         return true
     }
-
-    // Notification permission is optional: without it the service still runs, the notification is just hidden.
-    private fun hasBluetoothPermission() = listOf(
-        Manifest.permission.BLUETOOTH_SCAN,
-        Manifest.permission.BLUETOOTH_CONNECT,
-    ).all { checkSelfPermission(it) == PackageManager.PERMISSION_GRANTED }
 
     private fun refreshWatch() {
         val address = BleService.savedAddress(this)

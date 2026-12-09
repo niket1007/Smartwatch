@@ -66,8 +66,6 @@ fun wmoText(code: Int): String = when (code) {
 /** Watch asks {"type":"weather"} -> phone location -> Open-Meteo (free, no key) -> watch line. */
 object Weather {
     private val main = Handler(Looper.getMainLooper())
-    /** Used when a fresh fix fails, e.g. location briefly unavailable. */
-    private var lastLocation: Location? = null
 
     // °C and km/h are Open-Meteo's defaults; timezone=auto makes "daily" the local day.
     fun url(lat: Double, lon: Double) = "https://api.open-meteo.com/v1/forecast?latitude=$lat&longitude=$lon" +
@@ -91,9 +89,9 @@ object Weather {
                        else LocationManager.NETWORK_PROVIDER
         try {
             lm.getCurrentLocation(provider, null, ctx.mainExecutor) { now ->
-                val loc = now ?: lastLocation ?: runCatching { lm.getLastKnownLocation(provider) }.getOrNull()
+                // A failed fresh fix falls back to the provider's last fix.
+                val loc = now ?: runCatching { lm.getLastKnownLocation(provider) }.getOrNull()
                 if (loc == null) return@getCurrentLocation done(Result.failure(Exception("No location (is phone location on?)")))
-                lastLocation = loc
                 thread {
                     val result = runCatching { download(ctx, loc) }
                     main.post { done(result) }

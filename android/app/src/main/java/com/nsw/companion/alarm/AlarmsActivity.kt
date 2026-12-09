@@ -11,7 +11,6 @@ import android.widget.EditText
 import android.widget.LinearLayout
 import android.widget.ScrollView
 import android.widget.Switch
-import android.widget.Toast
 import com.nsw.companion.log.LogStore
 import com.nsw.companion.ui.card
 import com.nsw.companion.ui.filledButton
@@ -20,6 +19,7 @@ import com.nsw.companion.ui.label
 import com.nsw.companion.ui.padForSystemBars
 import com.nsw.companion.ui.share
 import com.nsw.companion.ui.stack
+import com.nsw.companion.ui.toast
 import com.nsw.companion.ui.vertical
 
 /** The alarm list. Every change is saved and pushed to the watch (Alarms.save). */
@@ -124,8 +124,6 @@ class AlarmsActivity : Activity() {
             .setNegativeButton("Cancel", null)
             .show()
     }
-
-    private fun toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 
     private fun List<Alarm>.replace(i: Int, a: Alarm) = toMutableList().also { it[i] = a }
 }

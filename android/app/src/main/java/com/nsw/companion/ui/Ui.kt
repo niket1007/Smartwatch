@@ -14,6 +14,7 @@ import android.view.WindowInsets
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
+import android.widget.Toast
 import kotlin.math.roundToInt
 
 // Small view helpers shared by the screens. Plain framework views, styled from the system theme.
@@ -72,6 +73,8 @@ private fun Context.styledButton(text: String, style: Int, onClick: () -> Unit) 
         isAllCaps = false
         setOnClickListener { onClick() }
     }
+
+fun Context.toast(s: String) = Toast.makeText(this, s, Toast.LENGTH_SHORT).show()
 
 fun Context.vertical() = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
 fun Context.horizontal() = LinearLayout(this).apply { gravity = Gravity.CENTER_VERTICAL }

@@ -11,7 +11,6 @@ import android.content.Context
 import android.content.Intent
 import android.content.IntentFilter
 import android.content.pm.ServiceInfo
-import android.os.Build
 import android.os.IBinder
 import android.telephony.TelephonyManager
 import com.nsw.companion.alarm.Alarms
@@ -42,7 +41,8 @@ class BleService : Service() {
             private set
         var state = BleState.OFF
             private set
-        val statusListeners = mutableListOf<(BleState, String) -> Unit>()
+        /** Set by the visible home screen; called after every status change. */
+        var onStatus: ((BleState, String) -> Unit)? = null
 
         private var live: BleConnection? = null
 
@@ -87,12 +87,11 @@ class BleService : Service() {
         private fun publish(newState: BleState, s: String) {
             state = newState
             status = s
-            statusListeners.toList().forEach { it(newState, s) }
+            onStatus?.invoke(newState, s)
         }
     }
 
     private lateinit var connection: BleConnection
-    private var foreground = false
 
     private val adapterReceiver = object : BroadcastReceiver() {
         override fun onReceive(context: Context, intent: Intent) {
@@ -113,7 +112,6 @@ class BleService : Service() {
         )
         try {
             startForegroundTypes()
-            foreground = true
             live = connection
         } catch (e: Exception) {
             // Typically: Bluetooth permission not granted yet (e.g. started at boot before first app launch).
@@ -122,14 +120,9 @@ class BleService : Service() {
             return
         }
 
-        listen(adapterReceiver, BluetoothAdapter.ACTION_STATE_CHANGED)
-        listen(Calls.receiver, TelephonyManager.ACTION_PHONE_STATE_CHANGED) // delivered only once Phone permission is granted
-    }
-
-    private fun listen(receiver: BroadcastReceiver, action: String) {
-        val filter = IntentFilter(action)
-        if (Build.VERSION.SDK_INT >= 33) registerReceiver(receiver, filter, RECEIVER_NOT_EXPORTED)
-        else registerReceiver(receiver, filter)
+        registerReceiver(adapterReceiver, IntentFilter(BluetoothAdapter.ACTION_STATE_CHANGED), RECEIVER_NOT_EXPORTED)
+        // Delivered only once Phone permission is granted.
+        registerReceiver(Calls.receiver, IntentFilter(TelephonyManager.ACTION_PHONE_STATE_CHANGED), RECEIVER_NOT_EXPORTED)
     }
 
     /** A JSON line from the watch. */
@@ -161,7 +154,7 @@ class BleService : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val address = savedAddress(this)
-        if (!foreground || address == null) {
+        if (live == null || address == null) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -171,8 +164,8 @@ class BleService : Service() {
     }
 
     override fun onDestroy() {
-        live = null
-        if (foreground) {
+        if (live != null) {
+            live = null
             unregisterReceiver(adapterReceiver)
             unregisterReceiver(Calls.receiver)
             connection.stop()

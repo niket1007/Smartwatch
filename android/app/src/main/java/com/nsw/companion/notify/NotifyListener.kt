@@ -36,8 +36,6 @@ class NotifyListener : NotificationListenerService() {
             packageManager.getApplicationLabel(packageManager.getApplicationInfo(pkg, 0)).toString()
         } catch (e: PackageManager.NameNotFoundException) { pkg }
         if (sbn.user != Process.myUserHandle()) app += " (Work)"
-
-        LogStore.init(this) // this service can be started by the system before any screen opens
         BleService.send(notifyJson(sbn.key.hashCode(), app, title, body, NotifySettings.group(this, key)))
     }
 }
