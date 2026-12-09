@@ -111,17 +111,19 @@ void handle_navigation_notification(JsonDocument *json)
 
 void handle_wifi_notification(JsonDocument *json)
 {
-
 }
 
 void handle_music_notification(JsonDocument *json)
 {
     JsonDocument &d = *json;
+    std::string name = d["track"] | "";
+    if (name.empty())
+        name = "Music";
+
     music_data.update(
         d["state"] | "",
-        d["track"] | "Music",
-        d["artist"] | ""
-    );
+        name,
+        d["artist"] | "");
 
     if (gui_task_handle != nullptr)
     {
@@ -156,7 +158,7 @@ JsonDocument make_battery_data(int batt, bool charge_flag)
     return json_doc;
 }
 
-JsonDocument make_music_data(const char* action)
+JsonDocument make_music_data(const char *action)
 {
     JsonDocument json_doc;
     json_doc["type"] = "music";
