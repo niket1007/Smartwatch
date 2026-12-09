@@ -3,6 +3,7 @@
 #include "Common/Custom_Data/Call/call_data.h"
 #include "Common/Custom_Data/Weather/weather_data.h"
 #include "Common/Custom_Data/Navigation/nav_data.h"
+#include "Common/Custom_Data/Music/music_data.h"
 
 static const char *TAG = "BLUETOOTH_UTILITY";
 
@@ -18,7 +19,7 @@ void handle_notifications(String payload)
 
     if (!json_doc.isNull())
     {
-        String type = json_doc["t"] | "";
+        String type = json_doc["type"] | "";
         if (type == "call")
         {
             handle_call_notification(&json_doc);
@@ -36,6 +37,18 @@ void handle_notifications(String payload)
             handle_navigation_notification(&json_doc);
             return;
         }
+
+        if (type == "wifi")
+        {
+            handle_wifi_notification(&json_doc);
+            return;
+        }
+
+        if (type == "music")
+        {
+            handle_music_notification(&json_doc);
+            return;
+        }
     }
 }
 
@@ -45,7 +58,7 @@ void handle_call_notification(JsonDocument *json)
     call_data.update(
         d["name"] | "",
         d["number"] | "",
-        d["cmd"] | "");
+        d["status"] | "");
 
     if (gui_task_handle != nullptr)
     {
@@ -58,9 +71,9 @@ void handle_weather_notification(JsonDocument *json)
     JsonDocument &d = *json;
 
     WeatherInfo w;
-    w.temp = (d["temp"] | 273.15f) - 273.15f;
-    w.high = (d["hi"] | 273.15f) - 273.15f;
-    w.low = (d["lo"] | 273.15f) - 273.15f;
+    w.temp = d["temp"] | 0.0f;
+    w.high = d["hi"] | 0.0f;
+    w.low = d["lo"] | 0.0f;
     w.humidity = d["hum"] | 0.0f;
     w.rain = d["rain"] | 0.0f;
     w.wind = d["wind"] | 0.0f;
@@ -96,11 +109,31 @@ void handle_navigation_notification(JsonDocument *json)
     }
 }
 
+void handle_wifi_notification(JsonDocument *json)
+{
+
+}
+
+void handle_music_notification(JsonDocument *json)
+{
+    JsonDocument &d = *json;
+    music_data.update(
+        d["state"] | "",
+        d["track"] | "Music",
+        d["artist"] | ""
+    );
+
+    if (gui_task_handle != nullptr)
+    {
+        xTaskNotify(gui_task_handle, MUSIC_SCREEN_UDPATE_EVENT, eSetBits);
+    }
+}
+
 JsonDocument make_call_action(const char *action)
 {
     JsonDocument json_doc;
-    json_doc["t"] = "call";
-    json_doc["n"] = action;
+    json_doc["type"] = "call";
+    json_doc["act"] = action;
 
     return json_doc;
 }
@@ -108,8 +141,7 @@ JsonDocument make_call_action(const char *action)
 JsonDocument make_weather_payload()
 {
     JsonDocument json_doc;
-    json_doc["t"] = "weather";
-    json_doc["v"] = 1;
+    json_doc["type"] = "weather";
 
     return json_doc;
 }
@@ -117,9 +149,18 @@ JsonDocument make_weather_payload()
 JsonDocument make_battery_data(int batt, bool charge_flag)
 {
     JsonDocument json_doc;
-    json_doc["t"] = "status";
+    json_doc["type"] = "status";
     json_doc["bat"] = batt;
     json_doc["chg"] = charge_flag ? 1 : 0;
+
+    return json_doc;
+}
+
+JsonDocument make_music_data(const char* action)
+{
+    JsonDocument json_doc;
+    json_doc["type"] = "music";
+    json_doc["act"] = action;
 
     return json_doc;
 }

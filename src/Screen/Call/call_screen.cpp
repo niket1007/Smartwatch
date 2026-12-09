@@ -14,7 +14,7 @@ esp_err_t CallScreen::on_enter()
 
 esp_err_t CallScreen::update_icons(std::string status)
 {
-    if (status == "incoming")
+    if (status == "INCOMING")
     {
         lv_image_set_src(objects.phone_status_icon, &img_phone_incoming);
 
@@ -27,11 +27,11 @@ esp_err_t CallScreen::update_icons(std::string status)
         lv_obj_add_flag(objects.reject_call_icon_two, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(objects.reject_call_icon_two, LV_OBJ_FLAG_CLICKABLE);
     }
-    else if (status == "outgoing" or status == "accept" or status == "start")
+    else if (status == "OUTGOING" or status == "ACCEPT")
     {
         lv_image_set_src(
             objects.phone_status_icon,
-            status == "outgoing" ? &img_phone_outgoing : &img_phone_in_progress);
+            status == "OUTGOING" ? &img_phone_outgoing : &img_phone_in_progress);
         
         lv_obj_add_flag(objects.accept_call_icon, LV_OBJ_FLAG_HIDDEN);
         lv_obj_remove_flag(objects.accept_call_icon, LV_OBJ_FLAG_CLICKABLE);
@@ -42,7 +42,7 @@ esp_err_t CallScreen::update_icons(std::string status)
         lv_obj_remove_flag(objects.reject_call_icon_two, LV_OBJ_FLAG_HIDDEN);
         lv_obj_add_flag(objects.reject_call_icon_two, LV_OBJ_FLAG_CLICKABLE);
     }
-    else if (status == "reject" or status == "end")
+    else if (status == "END")
     {
         lv_image_set_src(objects.phone_status_icon, &img_phone_reject);
         

@@ -997,6 +997,7 @@ void create_screen_music() {
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_image_set_src(obj, &img_volume_minus);
                     lv_image_set_scale(obj, 220);
+                    lv_obj_add_event_cb(obj, action_music_button_clicked, LV_EVENT_CLICKED, (void *)2);
                     lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
                     lv_obj_set_style_border_color(obj, lv_color_hex(0x155dfc), LV_PART_MAIN | LV_STATE_DEFAULT);
                     lv_obj_set_style_border_opa(obj, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -1011,20 +1012,7 @@ void create_screen_music() {
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_image_set_src(obj, &img_volume_plus);
                     lv_image_set_scale(obj, 220);
-                    lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
-                    lv_obj_set_style_border_color(obj, lv_color_hex(0x155dfc), LV_PART_MAIN | LV_STATE_DEFAULT);
-                    lv_obj_set_style_border_opa(obj, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
-                    lv_obj_set_style_border_width(obj, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
-                    lv_obj_set_style_radius(obj, 30, LV_PART_MAIN | LV_STATE_DEFAULT);
-                }
-                {
-                    // music_next_icon
-                    lv_obj_t *obj = lv_image_create(parent_obj);
-                    objects.music_next_icon = obj;
-                    lv_obj_set_pos(obj, 12, 319);
-                    lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
-                    lv_image_set_src(obj, &img_prev);
-                    lv_image_set_scale(obj, 220);
+                    lv_obj_add_event_cb(obj, action_music_button_clicked, LV_EVENT_CLICKED, (void *)1);
                     lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
                     lv_obj_set_style_border_color(obj, lv_color_hex(0x155dfc), LV_PART_MAIN | LV_STATE_DEFAULT);
                     lv_obj_set_style_border_opa(obj, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -1035,10 +1023,26 @@ void create_screen_music() {
                     // music_prev_icon
                     lv_obj_t *obj = lv_image_create(parent_obj);
                     objects.music_prev_icon = obj;
+                    lv_obj_set_pos(obj, 12, 319);
+                    lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
+                    lv_image_set_src(obj, &img_prev);
+                    lv_image_set_scale(obj, 220);
+                    lv_obj_add_event_cb(obj, action_music_button_clicked, LV_EVENT_CLICKED, (void *)3);
+                    lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
+                    lv_obj_set_style_border_color(obj, lv_color_hex(0x155dfc), LV_PART_MAIN | LV_STATE_DEFAULT);
+                    lv_obj_set_style_border_opa(obj, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
+                    lv_obj_set_style_border_width(obj, 5, LV_PART_MAIN | LV_STATE_DEFAULT);
+                    lv_obj_set_style_radius(obj, 30, LV_PART_MAIN | LV_STATE_DEFAULT);
+                }
+                {
+                    // music_next_icon
+                    lv_obj_t *obj = lv_image_create(parent_obj);
+                    objects.music_next_icon = obj;
                     lv_obj_set_pos(obj, 273, 319);
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_image_set_src(obj, &img_next);
                     lv_image_set_scale(obj, 220);
+                    lv_obj_add_event_cb(obj, action_music_button_clicked, LV_EVENT_CLICKED, (void *)4);
                     lv_obj_add_flag(obj, LV_OBJ_FLAG_CLICKABLE);
                     lv_obj_set_style_border_color(obj, lv_color_hex(0x155dfc), LV_PART_MAIN | LV_STATE_DEFAULT);
                     lv_obj_set_style_border_opa(obj, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -1053,6 +1057,7 @@ void create_screen_music() {
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_image_set_src(obj, &img_pause);
                     lv_image_set_scale(obj, 230);
+                    lv_obj_add_event_cb(obj, action_music_button_clicked, LV_EVENT_CLICKED, (void *)5);
                     lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
                     lv_obj_set_style_border_color(obj, lv_color_hex(0x155dfc), LV_PART_MAIN | LV_STATE_DEFAULT);
                     lv_obj_set_style_border_opa(obj, 255, LV_PART_MAIN | LV_STATE_DEFAULT);
@@ -1067,6 +1072,7 @@ void create_screen_music() {
                     lv_obj_set_size(obj, LV_SIZE_CONTENT, LV_SIZE_CONTENT);
                     lv_image_set_src(obj, &img_play);
                     lv_image_set_scale(obj, 220);
+                    lv_obj_add_event_cb(obj, action_music_button_clicked, LV_EVENT_CLICKED, (void *)6);
                     lv_obj_add_flag(obj, LV_OBJ_FLAG_HIDDEN);
                     lv_obj_set_style_border_color(obj, lv_color_hex(0x155dfc), LV_PART_MAIN | LV_STATE_DEFAULT);
                     lv_obj_set_style_border_opa(obj, 255, LV_PART_MAIN | LV_STATE_DEFAULT);

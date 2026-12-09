@@ -257,6 +257,15 @@
       "componentGroups": [],
       "userProperties": [],
       "name": "toggle_ble"
+    },
+    {
+      "objID": "c302d437-486a-46f0-b51a-316a8b4822d0",
+      "components": [],
+      "connectionLines": [],
+      "localVariables": [],
+      "componentGroups": [],
+      "userProperties": [],
+      "name": "music_button_clicked"
     }
   ],
   "userPages": [
@@ -4028,7 +4037,15 @@
                     "childStyles": []
                   },
                   "timeline": [],
-                  "eventHandlers": [],
+                  "eventHandlers": [
+                    {
+                      "objID": "6ad56d77-e3fe-4fb8-94a9-839b438b8676",
+                      "eventName": "CLICKED",
+                      "handlerType": "action",
+                      "action": "music_button_clicked",
+                      "userData": 2
+                    }
+                  ],
                   "identifier": "volume_down_icon",
                   "leftUnit": "px",
                   "topUnit": "px",
@@ -4089,7 +4106,15 @@
                     "childStyles": []
                   },
                   "timeline": [],
-                  "eventHandlers": [],
+                  "eventHandlers": [
+                    {
+                      "objID": "f33c6ee5-b00f-4435-b070-31c9d09691d2",
+                      "eventName": "CLICKED",
+                      "handlerType": "action",
+                      "action": "music_button_clicked",
+                      "userData": 1
+                    }
+                  ],
                   "identifier": "volume_up_icon",
                   "leftUnit": "px",
                   "topUnit": "px",
@@ -4150,8 +4175,16 @@
                     "childStyles": []
                   },
                   "timeline": [],
-                  "eventHandlers": [],
-                  "identifier": "music_next_icon",
+                  "eventHandlers": [
+                    {
+                      "objID": "0d520e54-1331-408a-a90f-96e40499bdf1",
+                      "eventName": "CLICKED",
+                      "handlerType": "action",
+                      "action": "music_button_clicked",
+                      "userData": 3
+                    }
+                  ],
+                  "identifier": "music_prev_icon",
                   "leftUnit": "px",
                   "topUnit": "px",
                   "widthUnit": "content",
@@ -4211,8 +4244,16 @@
                     "childStyles": []
                   },
                   "timeline": [],
-                  "eventHandlers": [],
-                  "identifier": "music_prev_icon",
+                  "eventHandlers": [
+                    {
+                      "objID": "07c169ca-65d6-45a1-8aa2-c1c5ad85d46d",
+                      "eventName": "CLICKED",
+                      "handlerType": "action",
+                      "action": "music_button_clicked",
+                      "userData": 4
+                    }
+                  ],
+                  "identifier": "music_next_icon",
                   "leftUnit": "px",
                   "topUnit": "px",
                   "widthUnit": "content",
@@ -4272,7 +4313,15 @@
                     "childStyles": []
                   },
                   "timeline": [],
-                  "eventHandlers": [],
+                  "eventHandlers": [
+                    {
+                      "objID": "59f56f11-9591-4852-c84d-4ac13273384e",
+                      "eventName": "CLICKED",
+                      "handlerType": "action",
+                      "action": "music_button_clicked",
+                      "userData": 5
+                    }
+                  ],
                   "identifier": "music_pause_icon",
                   "leftUnit": "px",
                   "topUnit": "px",
@@ -4333,7 +4382,15 @@
                     "childStyles": []
                   },
                   "timeline": [],
-                  "eventHandlers": [],
+                  "eventHandlers": [
+                    {
+                      "objID": "58d64de6-1122-4693-d379-58909bc9c4f7",
+                      "eventName": "CLICKED",
+                      "handlerType": "action",
+                      "action": "music_button_clicked",
+                      "userData": 6
+                    }
+                  ],
                   "identifier": "music_play_icon",
                   "leftUnit": "px",
                   "topUnit": "px",

@@ -24,31 +24,34 @@ constexpr uint32_t BLE_STATUS_EVENT = 1U << 6;
 constexpr uint32_t CALL_SCREEN_EVENT = 1U << 7;
 
 // WEATHER SCREEN
-constexpr uint32_t WEATHER_UI_UPDATE_EVENT = 1U << 9;
+constexpr uint32_t WEATHER_UI_UPDATE_EVENT = 1U << 8;
 
 // HOME SCREEN
-constexpr uint32_t BACK_TO_HOME_EVENT = 1U << 10;
+constexpr uint32_t BACK_TO_HOME_EVENT = 1U << 9;
 
 // NAVIGATION SCREEN
-constexpr uint32_t NAV_SCREEN_UDPATE_EVENT = 1U << 11;
+constexpr uint32_t NAV_SCREEN_UDPATE_EVENT = 1U << 10;
 
 // DISPLAY
-constexpr uint32_t SCREEN_ON_EVENT = 1U << 12;
-constexpr uint32_t SCREEN_OFF_EVENT = 1U << 13;
-constexpr uint32_t BOOT_BUTTON_CLICK_EVENT = 1U << 14;
+constexpr uint32_t SCREEN_ON_EVENT = 1U << 11;
+constexpr uint32_t SCREEN_OFF_EVENT = 1U << 12;
+constexpr uint32_t BOOT_BUTTON_CLICK_EVENT = 1U << 13;
 
 // TOUCH
-constexpr uint32_t TOUCH_DISABLED_EVENT = 1U << 15;
-constexpr uint32_t TOUCH_ENABLED_EVENT = 1U << 16;
+constexpr uint32_t TOUCH_DISABLED_EVENT = 1U << 14;
+constexpr uint32_t TOUCH_ENABLED_EVENT = 1U << 15;
 
 // WIFI
-constexpr uint32_t WIFI_CRED_STORED_EVENT = 1U << 17;
+constexpr uint32_t WIFI_CRED_STORED_EVENT = 1U << 16;
 
 // Update Timer
-constexpr uint32_t UPDATE_COUNTDOWN = 1U << 18;
+constexpr uint32_t UPDATE_COUNTDOWN = 1U << 17;
 
 // User Override Ble Update
-constexpr uint32_t BLUETOOTH_SETTINGS_UPDATE = 1U << 19;
+constexpr uint32_t BLUETOOTH_SETTINGS_UPDATE = 1U << 18;
+
+// MUSIC
+constexpr uint32_t MUSIC_SCREEN_UDPATE_EVENT = 1U << 19;
 
 /*
 *   Other Events
@@ -80,6 +83,15 @@ constexpr uint32_t POWER_RESET_EVENT = 1U << 10;
 constexpr uint32_t BLE_OVERRIDE_ON_EVENT = 1U << 11;
 constexpr uint32_t BLE_OVERRIDE_OFF_EVENT = 1U << 12;
 
+// MUSIC BLE
+constexpr uint32_t MUSIC_VOL_UP_EVENT = 1U << 13;
+constexpr uint32_t MUSIC_VOL_DOWN_EVENT = 1U << 14;
+constexpr uint32_t MUSIC_NEXT_EVENT = 1U << 15;
+constexpr uint32_t MUSIC_PREV_EVENT = 1U << 16;
+constexpr uint32_t MUSIC_PLAY_EVENT = 1U << 17;
+constexpr uint32_t MUSIC_PAUSE_EVENT = 1U << 18;
+
+
 // ---------------------- Timeout -----------------
 constexpr uint32_t UPDATE_TIME_TIMER = 3000; //3 sec
 
@@ -87,7 +99,7 @@ constexpr uint32_t UPDATE_TIME_TIMER = 3000; //3 sec
 constexpr int LOW_BATTERY_PERCENT = 20;
 
 // ----------------------- Power Management -----------
-constexpr bool LIGHT_SLEEP_ENABLE = true;
+constexpr bool LIGHT_SLEEP_ENABLE = false;
 
 // ----------------------- BLE BATTERY VARIABLE -----------
 constexpr int BLE_BATTERY_SEND_GAP = 5;

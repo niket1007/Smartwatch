@@ -2,7 +2,7 @@
 #include "Common/globals.h"
 #include "bluetooth_utility.h"
 
-static const char* TAG = "BLUETOOTH_MANAGER";
+static const char *TAG = "BLUETOOTH_MANAGER";
 
 String BluetoothManager::rxBuffer = "";
 std::string BluetoothManager::connected_device_name = "";
@@ -16,10 +16,9 @@ volatile bool BluetoothManager::stopping = false;
 class ServerCallbacks : public NimBLEServerCallbacks
 {
 public:
-
     void onConnect(
-        NimBLEServer* pServer,
-        NimBLEConnInfo& connInfo) override
+        NimBLEServer *pServer,
+        NimBLEConnInfo &connInfo) override
     {
         log_debug(
             "BLE CONNECTED addr=%s handle=%d bonded=%d encrypted=%d",
@@ -29,25 +28,25 @@ public:
             connInfo.isEncrypted());
 
         BluetoothManager::connected_device_name = connInfo.getAddress().toString();
-        
+
         pServer->updateConnParams(
             connInfo.getConnHandle(),
-            320,     // 320 * 1.25 = 400 ms (min)
-            400,     // 320 * 1.25 = 500 ms (max)
-            4,      // Latency = 4 for stability during security handshakes
-            1000     // 1000 * 10 = 10000 ms timeout
+            320, // 320 * 1.25 = 400 ms (min)
+            400, // 320 * 1.25 = 500 ms (max)
+            4,   // Latency = 4 for stability during security handshakes
+            1000 // 1000 * 10 = 10000 ms timeout
         );
 
         BluetoothManager::ble_status = BLE_STATUS::PAIRING;
-        if(gui_task_handle != nullptr)
+        if (gui_task_handle != nullptr)
         {
             xTaskNotify(gui_task_handle, BLE_STATUS_EVENT, eSetBits);
         }
     }
 
     void onDisconnect(
-        NimBLEServer* pServer,
-        NimBLEConnInfo& connInfo,
+        NimBLEServer *pServer,
+        NimBLEConnInfo &connInfo,
         int reason) override
     {
         log_debug(
@@ -64,36 +63,36 @@ public:
             NimBLEDevice::whiteListAdd(connInfo.getAddress());
             NimBLEDevice::startAdvertising();
         }
-        
+
         BluetoothManager::ble_status = BLE_STATUS::DISCONNECTED;
-        if(gui_task_handle != nullptr)
+        if (gui_task_handle != nullptr)
         {
             xTaskNotify(gui_task_handle, BLE_STATUS_EVENT, eSetBits);
         }
     }
 
     void onAuthenticationComplete(
-        NimBLEConnInfo& connInfo) override
+        NimBLEConnInfo &connInfo) override
     {
         if (!connInfo.isEncrypted())
         {
             log_error("BLE authentication failed");
-            
+
             NimBLEDevice::getServer()->disconnect(connInfo.getConnHandle());
-            
+
             BluetoothManager::ble_status = BLE_STATUS::PAIRTING_FAILED;
         }
-        else 
+        else
         {
             BluetoothManager::ble_status = BLE_STATUS::PAIRED;
             log_debug("BLE authentication successful");
         }
-        
-        if(gui_task_handle != nullptr)
+
+        if (gui_task_handle != nullptr)
         {
             xTaskNotify(gui_task_handle, BLE_STATUS_EVENT, eSetBits);
         }
-        
+
         return;
     }
 };
@@ -102,38 +101,42 @@ class CharacteristicCallbacks : public NimBLECharacteristicCallbacks
 {
 public:
     void onWrite(
-        NimBLECharacteristic* pCharacteristic,
-        NimBLEConnInfo& connInfo) override
+        NimBLECharacteristic *pCharacteristic,
+        NimBLEConnInfo &connInfo) override
     {
         std::string value = pCharacteristic->getValue();
-        if (value.empty()) return;
+        if (value.empty())
+            return;
 
         BluetoothManager::rxBuffer += value.c_str();
 
         int newlineIndex;
-        while ((newlineIndex = BluetoothManager::rxBuffer.indexOf('\n')) != -1) {
+        while ((newlineIndex = BluetoothManager::rxBuffer.indexOf('\n')) != -1)
+        {
             String line = BluetoothManager::rxBuffer.substring(0, newlineIndex);
             BluetoothManager::rxBuffer = BluetoothManager::rxBuffer.substring(newlineIndex + 1);
             line.trim();
-            if (line.length() == 0) continue;
+            if (line.length() == 0)
+                continue;
 
-            if (line.startsWith("GB(") && line.endsWith(")")) {
-                line = line.substring(4, line.length() - 1);
-                handle_notifications(line);
-            }
+            handle_notifications(line);
+
+            // if (line.startsWith("GB(") && line.endsWith(")")) {
+            //     line = line.substring(4, line.length() - 1);
+            //     handle_notifications(line);
+            // }
         }
     }
 
     void onSubscribe(
-        NimBLECharacteristic* pCharacteristic,
-        NimBLEConnInfo& connInfo,
+        NimBLECharacteristic *pCharacteristic,
+        NimBLEConnInfo &connInfo,
         uint16_t subValue) override
     {
         log_debug(
             "Subscription changed: device=%s value=%u",
             connInfo.getAddress().toString().c_str(),
-            subValue
-        );
+            subValue);
     }
 };
 
@@ -169,7 +172,7 @@ BLE_STATUS BluetoothManager::get_ble_status()
     return ble_status;
 }
 
-esp_err_t BluetoothManager::send_to_phone(const JsonDocument& json)
+esp_err_t BluetoothManager::send_to_phone(const JsonDocument &json)
 {
     if (!is_connected())
     {
@@ -185,7 +188,7 @@ esp_err_t BluetoothManager::send_to_phone(const JsonDocument& json)
 
     String payload;
     serializeJson(json, payload);
-    payload += "\r\n";
+    payload += "\n";
 
     log_debug("Sending BLE data: %s", payload.c_str());
 
@@ -207,9 +210,9 @@ esp_err_t BluetoothManager::init()
     NimBLEDevice::init(BLE_DEVICE_NAME);
 
     NimBLEDevice::setSecurityAuth(
-        true,   // bonding
-        true,   // MITM
-        false   // secure connections
+        true, // bonding
+        true, // MITM
+        false // secure connections
     );
 
     passkey = 100000 + (esp_random() % 900000);
@@ -228,7 +231,7 @@ esp_err_t BluetoothManager::init()
 
     pServer->setCallbacks(&server_callbacks, false); // static object: NimBLE must not delete it
 
-    NimBLEService* pService = pServer->createService(BLE_SERVICE_UUID);
+    NimBLEService *pService = pServer->createService(BLE_SERVICE_UUID);
     if (pService == nullptr)
     {
         init_errored = true;
@@ -247,12 +250,11 @@ esp_err_t BluetoothManager::init()
     }
     pTxCharacteristic->setCallbacks(&characteristic_callbacks);
 
-    NimBLECharacteristic* pRxCharacteristic =
+    NimBLECharacteristic *pRxCharacteristic =
         pService->createCharacteristic(
             BLE_CHAR_RX_UUID,
             NIMBLE_PROPERTY::WRITE |
-            NIMBLE_PROPERTY::WRITE_NR
-        );
+                NIMBLE_PROPERTY::WRITE_NR);
 
     if (pRxCharacteristic == nullptr)
     {
@@ -282,7 +284,7 @@ esp_err_t BluetoothManager::init()
 
 esp_err_t BluetoothManager::init_advertising()
 {
-    NimBLEAdvertising* pAdvertising = NimBLEDevice::getAdvertising();
+    NimBLEAdvertising *pAdvertising = NimBLEDevice::getAdvertising();
 
     if (pAdvertising == nullptr)
     {
@@ -318,7 +320,7 @@ esp_err_t BluetoothManager::deinit()
     {
         return ESP_OK;
     }
-    
+
     stopping = true;
     NimBLEDevice::stopAdvertising();
     bool ok = NimBLEDevice::deinit(true);
@@ -342,14 +344,15 @@ esp_err_t BluetoothManager::deinit()
     is_initialised = false;
 
     ble_status = BLE_STATUS::STOPPED;
-    if (gui_task_handle) xTaskNotify(gui_task_handle, BLE_STATUS_EVENT, eSetBits);
+    if (gui_task_handle)
+        xTaskNotify(gui_task_handle, BLE_STATUS_EVENT, eSetBits);
 
     log_debug("Bluetooth deinitialized");
     return ESP_OK;
 }
 
 esp_err_t BluetoothManager::handle_events(uint32_t events)
-{   
+{
     esp_err_t ret = ESP_OK;
 
     if (!is_initialised)
@@ -364,7 +367,7 @@ esp_err_t BluetoothManager::handle_events(uint32_t events)
 
     if (events & REJECT_CALL_EVENT)
     {
-        ret = send_to_phone(make_call_action("REJECT"));
+        ret = send_to_phone(make_call_action("END"));
     }
 
     if (events & INIT_WEATHER_FETCH_EVENT)
@@ -372,7 +375,7 @@ esp_err_t BluetoothManager::handle_events(uint32_t events)
         ret = send_to_phone(make_weather_payload());
     }
 
-    if(events & SEND_BATTERY_DATA_EVENT)
+    if (events & SEND_BATTERY_DATA_EVENT)
     {
         int batt = battery_manager.get_battery_percentage();
         bool charge_flag = battery_manager.is_charging();
@@ -380,6 +383,36 @@ esp_err_t BluetoothManager::handle_events(uint32_t events)
         ret = send_to_phone(make_battery_data(batt, charge_flag));
     }
 
+    static const struct
+    {
+        uint32_t bit;
+        const char *act;
+    } music_cmds[] = {
+        {MUSIC_NEXT_EVENT, "NEXT"},
+        {MUSIC_PREV_EVENT, "PREV"},
+        {MUSIC_VOL_UP_EVENT, "VOLUP"},
+        {MUSIC_VOL_DOWN_EVENT, "VOLDOWN"},
+        {MUSIC_PLAY_EVENT, "PLAY"},
+        {MUSIC_PAUSE_EVENT, "PAUSE"},
+    };
+
+    bool music_refresh = false;
+    for (const auto &c : music_cmds)
+    {
+        if (!(events & c.bit))
+            continue;
+
+        esp_err_t r = send_to_phone(make_music_data(c.act));
+        if (r != ESP_OK)
+            ret = r;
+
+        music_refresh |= (r != ESP_OK) || (c.bit & (MUSIC_VOL_UP_EVENT | MUSIC_VOL_DOWN_EVENT));
+    }
+
+    if (music_refresh && gui_task_handle != nullptr)
+    {
+        xTaskNotify(gui_task_handle, MUSIC_SCREEN_UDPATE_EVENT, eSetBits);
+    }
+
     return ret;
 }
-

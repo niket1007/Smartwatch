@@ -104,8 +104,8 @@ typedef struct _objects_t {
     lv_obj_t *artist_name_label;
     lv_obj_t *volume_down_icon;
     lv_obj_t *volume_up_icon;
-    lv_obj_t *music_next_icon;
     lv_obj_t *music_prev_icon;
+    lv_obj_t *music_next_icon;
     lv_obj_t *music_pause_icon;
     lv_obj_t *music_play_icon;
     lv_obj_t *weather_pc;

@@ -4,48 +4,35 @@
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
 
-struct MusicData
+struct MusicInfo
+{
+    std::string status = "";
+    std::string name = "Music";
+    std::string artists = "";
+};
+
+class MusicData
 {
 private:
-    std::string music_name;
-    std::string artist_names;
-
-    SemaphoreHandle_t music_mutex_ = nullptr;
+    MusicInfo info_;
+    SemaphoreHandle_t music_mutex_ = xSemaphoreCreateMutex();
 
 public:
-    MusicData()
-    {
-        music_mutex_ = xSemaphoreCreateMutex();
-
-        music_name = "Music";
-        artist_names = "Artists";
-    }
-
-    std::string get_music_name() const
+    MusicInfo get() const
     {
         xSemaphoreTake(music_mutex_, portMAX_DELAY);
-        std::string name = music_name;
+        MusicInfo copy = info_;
         xSemaphoreGive(music_mutex_);
-        return name;
-    }
-
-    std::string get_artist_names() const
-    {
-        xSemaphoreTake(music_mutex_, portMAX_DELAY);
-        std::string names = artist_names;
-        xSemaphoreGive(music_mutex_);
-        return names;
+        return copy;
     }
 
     void update(
-        std::string mn,
-        std::string ans)
+        std::string status,
+        std::string name,
+        std::string artists)
     {
         xSemaphoreTake(music_mutex_, portMAX_DELAY);
-        
-        music_name = mn;
-        artist_names = ans;
-
+        info_ = {status, name, artists};
         xSemaphoreGive(music_mutex_);
     }
 };
