@@ -106,6 +106,17 @@ Numbers may have decimals. If the phone can't get a location or the weather, it 
 
 ## Watch → phone
 
+### `status`: watch battery
+```json
+{"type":"status","bat":87,"chg":1}
+```
+| Field | Meaning |
+|---|---|
+| `bat` | Battery, 0–100 %. Lines without it, or outside 0–100, are ignored. |
+| `chg` | `1` charging, `0` not. |
+
+The phone stamps each line with its own time and plots it in Home > Watch battery (kept across restarts until the user taps Clear). No reply. Send it as often as a point on the graph is wanted, e.g. on connect and every few minutes.
+
 ### `alarm`: ask for the alarm list
 ```json
 {"type":"alarm","act":"sync"}

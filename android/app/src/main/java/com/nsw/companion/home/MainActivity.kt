@@ -32,6 +32,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import android.widget.Toast
 import com.nsw.companion.alarm.AlarmsActivity
+import com.nsw.companion.battery.BatteryActivity
 import com.nsw.companion.bluetooth.BleConnection
 import com.nsw.companion.bluetooth.BleService
 import com.nsw.companion.bluetooth.BleState
@@ -134,6 +135,12 @@ class MainActivity : Activity() {
             addView(textButton("Open") { startActivity(Intent(this@MainActivity, AlarmsActivity::class.java)) })
         }
 
+        val batteryCard = horizontal().apply {
+            card()
+            share(label("Watch battery", 17f, bold = true))
+            addView(textButton("Open") { startActivity(Intent(this@MainActivity, BatteryActivity::class.java)) })
+        }
+
         val ssidInput = EditText(this).apply { hint = "Network name (SSID)"; isSingleLine = true }
         val passInput = EditText(this).apply {
             hint = "Password"
@@ -164,6 +171,7 @@ class MainActivity : Activity() {
             stack(actions, 8)
             stack(notifyCard, 24)
             stack(alarmCard, 24)
+            stack(batteryCard, 24)
             stack(wifiCard, 24)
             stack(pairCard, 24)
         }

@@ -44,6 +44,7 @@
         <activity android:name=".notify.AppsActivity" />
         <activity android:name=".notify.DebugActivity" />
         <activity android:name=".alarm.AlarmsActivity" />
+        <activity android:name=".battery.BatteryActivity" />
 
         <service
             android:name=".notify.NotifyListener"
