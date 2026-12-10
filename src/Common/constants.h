@@ -49,6 +49,9 @@ constexpr uint32_t BLUETOOTH_SETTINGS_UPDATE = 1U << 16;
 // MUSIC
 constexpr uint32_t MUSIC_SCREEN_UDPATE_EVENT = 1U << 17;
 
+// NOTIFICATION
+constexpr uint32_t NOTIFICATION_UPDATE_COUNT_EVENT = 1U << 18;
+
 /*
 *   Other Events
 *   Events received by other tasks [RTC Time Sync Task, Background Task]

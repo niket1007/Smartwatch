@@ -1,6 +1,6 @@
 {
   "navigation": {
-    "selectedUserPageObject": "[SmartWatchUI.eez-project]:/userPages/5",
+    "selectedUserPageObject": "[SmartWatchUI.eez-project]:/userPages/17",
     "selectedActionObject": "[SmartWatchUI.eez-project]:/actions/5",
     "selectedBitmapObject": "[SmartWatchUI.eez-project]:/bitmaps/48",
     "subnavigationSelectedItems": {
@@ -196,10 +196,10 @@
                 {
                   "type": "tab",
                   "id": "#1574b834-5061-45c8-beee-db81804a3f69",
-                  "name": "Music",
+                  "name": "Notification_Show",
                   "component": "editor",
                   "config": {
-                    "objectPath": "[SmartWatchUI.eez-project]:/userPages/5",
+                    "objectPath": "[SmartWatchUI.eez-project]:/userPages/17",
                     "permanent": false
                   },
                   "icon": "svg:page"
@@ -1089,11 +1089,7 @@
       "selectionFront": {},
       "selectionBack": {
         "0": {
-          "0": {
-            "1": {},
-            "2": {},
-            "$selected": true
-          }
+          "0": {}
         }
       },
       "transform": {
@@ -1166,7 +1162,15 @@
       "selectionFront": {},
       "selectionBack": {
         "0": {
-          "0": {}
+          "0": {
+            "0": {},
+            "5": {},
+            "6": {},
+            "7": {},
+            "8": {
+              "$selected": true
+            }
+          }
         }
       },
       "transform": {
@@ -1188,7 +1192,7 @@
       "selectionBack": {
         "0": {
           "0": {
-            "2": {}
+            "0": {}
           }
         }
       },
@@ -1212,7 +1216,9 @@
         "0": {
           "0": {
             "7": {},
-            "8": {}
+            "8": {
+              "$selected": true
+            }
           }
         }
       },
@@ -1300,7 +1306,9 @@
       "selectionBack": {
         "0": {
           "0": {
-            "0": {},
+            "0": {
+              "$selected": true
+            },
             "3": {},
             "4": {}
           }
@@ -1470,7 +1478,9 @@
               "0": {},
               "1": {}
             },
-            "1": {}
+            "1": {
+              "0": {}
+            }
           }
         }
       },
@@ -1479,7 +1489,7 @@
           "x": -205,
           "y": -251
         },
-        "scale": 1
+        "scale": 0.75
       },
       "timeline": {
         "isEditorActive": false,
@@ -1550,13 +1560,10 @@
   "selectedStylePropertyName": "",
   "lvglPart": "MAIN",
   "lvglState": "DEFAULT",
-  "lvglExpandedPropertiesGroup": [
-    "LAYOUT",
-    "TEXT"
-  ],
+  "lvglExpandedPropertiesGroup": [],
   "showInactiveFlowsInDebugger": true,
   "globalFlowZoom": true,
-  "flowZoom": 1,
+  "flowZoom": 0.75,
   "implementationLanguage": "C",
   "openDialogDefaultPath": "C:\\Users\\user\\Downloads\\stopwatch.png"
 }

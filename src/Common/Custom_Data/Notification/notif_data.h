@@ -3,63 +3,81 @@
 #include <string>
 #include "freertos/FreeRTOS.h"
 #include "freertos/semphr.h"
+#include <deque>
+
+struct NotifInfo
+{
+    int id;
+    std::string app_name;
+    std::string title;
+    std::string body;
+};
 
 struct NotifData
 {
 private:
-    std::string direction;
-    std::string estimated_time;
-    int distance;
-
+    std::deque<NotifInfo> notif_infos;
+    const size_t MAX_NOTIFICATION;
     SemaphoreHandle_t notif_mutex_ = nullptr;
 
 public:
-    NotifData()
+    NotifData(size_t max_notification) : MAX_NOTIFICATION(max_notification)
     {
         notif_mutex_ = xSemaphoreCreateMutex();
-
-        direction = "";
-        distance = 0;
-        estimated_time = "Navigation";
     }
 
-    std::string get_directions() const
+    int get_cur_size()
     {
         xSemaphoreTake(notif_mutex_, portMAX_DELAY);
-        std::string dir = direction;
+
+        int size = notif_infos.size();
+
         xSemaphoreGive(notif_mutex_);
-        return dir;
+
+        return size;
     }
 
-    std::string get_eta() const
+    size_t get_max_size()
+    {
+        return MAX_NOTIFICATION;
+    }
+
+    bool get(size_t index, NotifInfo &out)
     {
         xSemaphoreTake(notif_mutex_, portMAX_DELAY);
-        std::string eta = estimated_time;
+        bool ok = index < notif_infos.size();
+        if (ok)
+            out = notif_infos[index];
         xSemaphoreGive(notif_mutex_);
-        return eta;
+        return ok;
     }
 
-    int get_distance()
+    void clear_all()
     {
         xSemaphoreTake(notif_mutex_, portMAX_DELAY);
-        int dist = distance;
+
+        notif_infos.clear();
+
         xSemaphoreGive(notif_mutex_);
-        return dist;
     }
 
-    void update(
-        std::string dir,
-        std::string eta,
-        int dist)
+    void update(int id, std::string app_name, std::string title, std::string body)
     {
         xSemaphoreTake(notif_mutex_, portMAX_DELAY);
 
-        direction = dir;
-        distance = dist;
-        estimated_time = eta;
+        std::erase_if(notif_infos, [id](const NotifInfo &x)
+                      { return x.id == id; });
+
+        if (notif_infos.size() >= MAX_NOTIFICATION)
+            notif_infos.pop_back();
+
+        notif_infos.push_front({id, app_name, title, body.substr(0, 256)});
 
         xSemaphoreGive(notif_mutex_);
     }
 };
 
-extern NotifData notif_data;
+extern NotifData notif_calls;
+extern NotifData notif_messages;
+extern NotifData notif_office;
+extern NotifData notif_others;

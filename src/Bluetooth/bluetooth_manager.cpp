@@ -120,11 +120,6 @@ public:
                 continue;
 
             handle_notifications(line);
-
-            // if (line.startsWith("GB(") && line.endsWith(")")) {
-            //     line = line.substring(4, line.length() - 1);
-            //     handle_notifications(line);
-            // }
         }
     }
 

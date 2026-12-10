@@ -30,7 +30,7 @@ void PowerSaverManager::clear_user_defined_options()
 // Battery bands -> display settings. Edit thresholds/values here only.
 BatteryProfile PowerSaverManager::get_battery_profile(int batt) const
 {
-    if (batt >= 70)                      return {70, 15000}; // 15 sec
+    if (batt >= 70)                      return {50, 15000}; // 15 sec
     if (batt >= 40)                      return {50, 10000}; // 10 sec
     if (batt >= LOW_BATTERY_PERCENT) return {30, 10000}; // 10 sec
     return {20, 5000};                                       // low battery, 5 sec

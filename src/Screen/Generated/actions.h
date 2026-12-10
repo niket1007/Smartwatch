@@ -24,6 +24,7 @@ extern void action_dismiss_all_notif(lv_event_t * e);
 extern void action_clicked_notif_type(lv_event_t * e);
 extern void action_toggle_ble(lv_event_t * e);
 extern void action_music_button_clicked(lv_event_t * e);
+extern void action_dismiss_all_all_notif(lv_event_t * e);
 
 #ifdef __cplusplus
 }

@@ -4,6 +4,7 @@
 #include "Common/Custom_Data/Weather/weather_data.h"
 #include "Common/Custom_Data/Navigation/nav_data.h"
 #include "Common/Custom_Data/Music/music_data.h"
+#include "Common/Custom_Data/Notification/notif_data.h"
 
 static const char *TAG = "BLUETOOTH_UTILITY";
 
@@ -49,6 +50,59 @@ void handle_notifications(String payload)
             handle_music_notification(&json_doc);
             return;
         }
+
+        if(type == "notify")
+        {
+            handle_apps_notification(&json_doc);
+            return;
+        }
+    }
+}
+
+void handle_apps_notification(JsonDocument *json)
+{
+    JsonDocument &d = *json;
+
+    if (d["group_name"] == "Office")
+    {
+        notif_office.update(
+            d["id"] | 0,
+            d["src"] | "",
+            d["title"] | "",
+            d["body"] | ""
+        );
+    }
+    else if (d["group_name"] == "Messages")
+    {
+        notif_messages.update(
+            d["id"] | 0,
+            d["src"] | "",
+            d["title"] | "",
+            d["body"] | ""
+        );
+    }
+    else if (d["group_name"] == "Calls")
+    {
+        notif_calls.update(
+            d["id"] | 0,
+            d["src"] | "",
+            d["title"] | "",
+            d["body"] | ""
+        );
+    }
+    else if (d["group_name"] == "Others")
+    {
+        notif_others.update(
+            d["id"] | 0,
+            d["src"] | "",
+            d["title"] | "",
+            d["body"] | ""
+        );
+    }
+    
+    if (gui_task_handle != nullptr)
+    {
+        xTaskNotify(gui_task_handle, NOTIFICATION_UPDATE_COUNT_EVENT, eSetBits);
     }
 }
 
