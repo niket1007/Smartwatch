@@ -18,14 +18,14 @@ esp_err_t CallScreen::update_icons(std::string status)
     {
         lv_image_set_src(objects.phone_status_icon, &img_phone_incoming);
 
-        lv_obj_remove_flag(objects.accept_call_icon, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_add_flag(objects.accept_call_icon, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_remove_flag(objects.accept_call_button, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_flag(objects.accept_call_button, LV_OBJ_FLAG_CLICKABLE);
 
-        lv_obj_remove_flag(objects.reject_call_icon_one, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_add_flag(objects.reject_call_icon_one, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_remove_flag(objects.reject_call_button_one, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_flag(objects.reject_call_button_one, LV_OBJ_FLAG_CLICKABLE);
         
-        lv_obj_add_flag(objects.reject_call_icon_two, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_remove_flag(objects.reject_call_icon_two, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(objects.reject_call_button_two, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(objects.reject_call_button_two, LV_OBJ_FLAG_CLICKABLE);
     }
     else if (status == "OUTGOING" or status == "ACCEPT")
     {
@@ -33,40 +33,40 @@ esp_err_t CallScreen::update_icons(std::string status)
             objects.phone_status_icon,
             status == "OUTGOING" ? &img_phone_outgoing : &img_phone_in_progress);
         
-        lv_obj_add_flag(objects.accept_call_icon, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_remove_flag(objects.accept_call_icon, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(objects.accept_call_button, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(objects.accept_call_button, LV_OBJ_FLAG_CLICKABLE);
 
-        lv_obj_add_flag(objects.reject_call_icon_one, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_remove_flag(objects.reject_call_icon_one, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(objects.reject_call_button_one, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(objects.reject_call_button_one, LV_OBJ_FLAG_CLICKABLE);
 
-        lv_obj_remove_flag(objects.reject_call_icon_two, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_add_flag(objects.reject_call_icon_two, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_remove_flag(objects.reject_call_button_two, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_add_flag(objects.reject_call_button_two, LV_OBJ_FLAG_CLICKABLE);
     }
     else if (status == "END")
     {
         lv_image_set_src(objects.phone_status_icon, &img_phone_reject);
         
-        lv_obj_add_flag(objects.accept_call_icon, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_remove_flag(objects.accept_call_icon, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(objects.accept_call_button, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(objects.accept_call_button, LV_OBJ_FLAG_CLICKABLE);
 
-        lv_obj_add_flag(objects.reject_call_icon_one, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_remove_flag(objects.reject_call_icon_one, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(objects.reject_call_button_one, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(objects.reject_call_button_one, LV_OBJ_FLAG_CLICKABLE);
 
-        lv_obj_add_flag(objects.reject_call_icon_two, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_remove_flag(objects.reject_call_icon_two, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(objects.reject_call_button_two, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(objects.reject_call_button_two, LV_OBJ_FLAG_CLICKABLE);
     }
     else
     {
         lv_image_set_src(objects.phone_status_icon, &img_phone_default);
 
-        lv_obj_add_flag(objects.accept_call_icon, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_remove_flag(objects.accept_call_icon, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(objects.accept_call_button, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(objects.accept_call_button, LV_OBJ_FLAG_CLICKABLE);
 
-        lv_obj_add_flag(objects.reject_call_icon_one, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_remove_flag(objects.reject_call_icon_one, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(objects.reject_call_button_one, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(objects.reject_call_button_one, LV_OBJ_FLAG_CLICKABLE);
 
-        lv_obj_add_flag(objects.reject_call_icon_two, LV_OBJ_FLAG_HIDDEN);
-        lv_obj_remove_flag(objects.reject_call_icon_two, LV_OBJ_FLAG_CLICKABLE);
+        lv_obj_add_flag(objects.reject_call_button_two, LV_OBJ_FLAG_HIDDEN);
+        lv_obj_remove_flag(objects.reject_call_button_two, LV_OBJ_FLAG_CLICKABLE);
     }
     return ESP_OK;
 }
@@ -75,6 +75,7 @@ esp_err_t CallScreen::update_screen()
 {
     CallInfo call = call_data.get();
 
+    keepAsciiOnly(call.name);
     lv_label_set_text(objects.caller_name, call.name.c_str());
     lv_label_set_text(objects.phone_number, call.number.c_str());
 

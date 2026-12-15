@@ -86,8 +86,7 @@ void handle_apps_notification(JsonDocument *json)
         notif_calls.update(
             d["id"] | 0,
             d["src"] | "",
-            d["title"] | "",
-            d["body"] | ""
+            d["title"] | ""
         );
     }
     else if (d["group_name"] == "Others")
@@ -95,8 +94,7 @@ void handle_apps_notification(JsonDocument *json)
         notif_others.update(
             d["id"] | 0,
             d["src"] | "",
-            d["title"] | "",
-            d["body"] | ""
+            d["title"] | ""
         );
     }
     

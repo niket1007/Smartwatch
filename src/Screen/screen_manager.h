@@ -12,11 +12,11 @@ private:
     Screen *current_screen = nullptr;
     bool transition_running_ = false;
 
-    Screen *get_screen_instance(int id);
+    Screen *get_screen_instance(int id, int notif_group_id = -1);
 
 public:
     esp_err_t init();
     esp_err_t load_default_screen();
-    esp_err_t change_screen(int new_screen_id);
+    esp_err_t change_screen(int new_screen_id, int notif_group_id = -1);
     esp_err_t handle_events(uint32_t events);
 };

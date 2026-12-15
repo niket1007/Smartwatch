@@ -8,8 +8,6 @@
 #include "Screen/Home/home_screen.h"
 #include "Screen/Menu/menu_screen.h"
 #include "Screen/Ble_Status/blestatus_screen.h"
-#include "Screen/Alarm/alarm_screen.h"
-#include "Screen/Calendar/calendar_screen.h"
 #include "Screen/Navigation/navigation_screen.h"
 #include "Screen/Call/call_screen.h"
 #include "Screen/Info/info_screen.h"
@@ -38,7 +36,8 @@ esp_err_t ScreenManager::init()
     return ESP_OK;
 }
 
-Screen *ScreenManager::get_screen_instance(int id)
+Screen *ScreenManager::get_screen_instance(
+    int id, int notif_group_id)
 {
     switch (id)
     {
@@ -50,12 +49,8 @@ Screen *ScreenManager::get_screen_instance(int id)
         return new NotificationScreen();
     case SCREEN_ID_WEATHER:
         return new WeatherScreen();
-    case SCREEN_ID_CALENDAR:
-        return new CalendarScreen();
     case SCREEN_ID_NAVIGATION:
         return new NavigationScreen();
-    case SCREEN_ID_ALARM:
-        return new AlarmScreen();
     case SCREEN_ID_MUSIC:
         return new MusicScreen();
     case SCREEN_ID_SETTINGS:
@@ -77,7 +72,7 @@ Screen *ScreenManager::get_screen_instance(int id)
     case SCREEN_ID_STOPWATCH:
         return new StopwatchScreen();
     case SCREEN_ID_NOTIFICATION_SHOW:
-        return new NotificationShowScreen();
+        return new NotificationShowScreen(notif_group_id);
     default:
         return new HomeScreen();
     }
@@ -100,7 +95,7 @@ esp_err_t ScreenManager::load_default_screen()
     return current_screen->on_enter();
 }
 
-esp_err_t ScreenManager::change_screen(int new_screen_id)
+esp_err_t ScreenManager::change_screen(int new_screen_id, int notif_group_id)
 {
     if (transition_running_)
     {
@@ -115,7 +110,7 @@ esp_err_t ScreenManager::change_screen(int new_screen_id)
 
     transition_running_ = true;
 
-    Screen *new_screen = get_screen_instance(new_screen_id);
+    Screen *new_screen = get_screen_instance(new_screen_id, notif_group_id);
 
     if (new_screen == nullptr)
     {

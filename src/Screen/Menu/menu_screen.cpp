@@ -12,13 +12,11 @@ static constexpr int MENU_TARGETS[] = {
     SCREEN_ID_MENU,         // 0: unused
     SCREEN_ID_NOTIFICATION, // 1
     SCREEN_ID_WEATHER,      // 2
-    SCREEN_ID_CALENDAR,     // 3
-    SCREEN_ID_NAVIGATION,   // 4
-    SCREEN_ID_ALARM,        // 5
-    SCREEN_ID_STOPWATCH,    // 6
-    SCREEN_ID_MUSIC,        // 7
-    SCREEN_ID_SETTINGS,     // 8
-    SCREEN_ID_INFO,         // 9
+    SCREEN_ID_NAVIGATION,   // 3
+    SCREEN_ID_STOPWATCH,    // 4
+    SCREEN_ID_MUSIC,        // 5
+    SCREEN_ID_SETTINGS,     // 6
+    SCREEN_ID_INFO,         // 7
 };
 
 esp_err_t MenuScreen::on_enter()

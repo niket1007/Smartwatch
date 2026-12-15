@@ -2,6 +2,7 @@
 #include "Screen/Generated/ui.h"
 #include "Screen/Generated/images.h"
 #include "Common/globals.h"
+#include "Common/Custom_Data/Notification/notif_data.h"
 
 #include <time.h>
 #include <sys/time.h>
@@ -25,7 +26,10 @@ esp_err_t HomeScreen::on_enter()
     if(ret != ESP_OK)    
         log_error("Failed to update datetime fields");
 
-    // TODO: Unhide the notification container and show number of notifications
+    ret = update_notification_fields();
+    if(ret != ESP_OK)    
+        log_error("Failed to update home notification fields");
+
     return ESP_OK;
 }
 
@@ -161,6 +165,26 @@ esp_err_t HomeScreen::update_datetime_fields()
     return ESP_OK;
 }
 
+esp_err_t HomeScreen::update_notification_fields()
+{
+    if(bluetooth_manager.is_connected())
+    {
+        size_t n = notif_calls.get_size() + 
+            notif_messages.get_size() + 
+            notif_office.get_size() + 
+            notif_others.get_size();
+
+        lv_obj_set_flag(objects.status_container, LV_OBJ_FLAG_HIDDEN, n == 0);
+        lv_label_set_text_fmt(objects.home_ncount_label, "%u", (unsigned)n);
+    }
+    else
+    {
+        lv_obj_add_flag(objects.status_container, LV_OBJ_FLAG_HIDDEN);
+    }
+
+    return ESP_OK;
+}
+
 esp_err_t HomeScreen::on_exit()
 {
     return ESP_OK;
@@ -189,6 +213,13 @@ esp_err_t HomeScreen::handle_events(uint32_t events)
         ret = update_datetime_fields();
         if(ret != ESP_OK)    
             log_error("Failed to update datetime fields");
+    }
+
+    if (events & NOTIFICATION_UPDATE_COUNT_EVENT)
+    {
+        ret = update_notification_fields();
+        if(ret != ESP_OK)    
+            log_error("Failed to update home notification fields");
     }
 
     return ESP_OK;

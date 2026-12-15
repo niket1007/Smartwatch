@@ -11,6 +11,7 @@
 #include "Arduino_GFX_Library.h"
 #include <Preferences.h>
 #include <ArduinoJson.h>
+#include <string>
 
 #include "esp_pm.h"
 
@@ -61,3 +62,4 @@ extern StorageManager storage_manager;
 
 // Common Methods
 std::string get_ble_status_text();
+void keepAsciiOnly(std::string &str);

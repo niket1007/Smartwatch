@@ -12,9 +12,9 @@ static constexpr int POWER_RESET_ICON_ID = 5;
 // Index = icon id passed as user_data on each settings button in EEZ (screens.c).
 static constexpr int SETTINGS_TARGETS[] = {
     SCREEN_ID_SETTINGS,   // 0: unused
-    SCREEN_ID_BRIGHTNESS, // 1
-    SCREEN_ID_BLUETOOTH,  // 2
-    SCREEN_ID_WIFI,       // 3
+    SCREEN_ID_BLUETOOTH, // 1
+    SCREEN_ID_WIFI,  // 2
+    SCREEN_ID_BRIGHTNESS,       // 3
     SCREEN_ID_DEVELOPER,  // 4
 };
 

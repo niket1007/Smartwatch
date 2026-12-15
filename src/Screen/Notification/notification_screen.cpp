@@ -8,21 +8,41 @@ static constexpr const char *TAG = "NOTIFICATION_SCREEN";
 
 esp_err_t NotificationScreen::on_enter()
 {
+    int n = notif_calls.get_size();
     lv_label_set_text_fmt(
         objects.calls_notif_count, 
-        "%d", notif_calls.get_cur_size());
+        "%u", n);
 
+    lv_obj_set_flag(
+        objects.notif_calls_button, 
+        LV_OBJ_FLAG_CLICKABLE, n > 0);
+    
+    n = notif_messages.get_size();
     lv_label_set_text_fmt(
         objects.messages_notif_count, 
-        "%d", notif_messages.get_cur_size());
+        "%u", n);
 
+    lv_obj_set_flag(
+        objects.notif_msg_button, 
+        LV_OBJ_FLAG_CLICKABLE, n > 0);
+    
+    n = notif_office.get_size();
     lv_label_set_text_fmt(
         objects.office_notif_count, 
-        "%d", notif_office.get_cur_size());
-
+        "%u", n);
+    
+    lv_obj_set_flag(
+        objects.notif_offices_button, 
+        LV_OBJ_FLAG_CLICKABLE, n > 0);
+    
+    n = notif_others.get_size();
     lv_label_set_text_fmt(
         objects.others_notif_count, 
-        "%d", notif_others.get_cur_size());
+        "%u", n);
+    
+    lv_obj_set_flag(
+        objects.notif_others_button, 
+        LV_OBJ_FLAG_CLICKABLE, n > 0);
 
     return ESP_OK;
 }
@@ -51,9 +71,10 @@ esp_err_t NotificationScreen::handle_events(uint32_t events)
 void action_clicked_notif_type(lv_event_t *e)
 {
     int icon_id = (int)(intptr_t)lv_event_get_user_data(e);
-    log_debug("Notif Type button clicked %d", icon_id);
 
-    screen_manager.change_screen(SCREEN_ID_NOTIFICATION_SHOW);
+    screen_manager.change_screen(
+            SCREEN_ID_NOTIFICATION_SHOW, icon_id);
+    
 }
 
 void action_dismiss_all_all_notif(lv_event_t *e)

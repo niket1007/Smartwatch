@@ -1,4 +1,5 @@
 #include "globals.h"
+#include <algorithm>
 
 HWCDC usb_serial;
 SemaphoreHandle_t i2c_mutex;
@@ -51,4 +52,13 @@ std::string get_ble_status_text()
             return "UNKNOWN";
         }
     }
+}
+
+// Strips non-ASCII bytes
+void keepAsciiOnly(std::string &str)
+{
+    str.erase(
+        std::remove_if(str.begin(), str.end(), [](unsigned char c)
+                       { return c >= 0x80; }),
+        str.end());
 }

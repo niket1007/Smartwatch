@@ -52,6 +52,10 @@ constexpr uint32_t MUSIC_SCREEN_UDPATE_EVENT = 1U << 17;
 // NOTIFICATION
 constexpr uint32_t NOTIFICATION_UPDATE_COUNT_EVENT = 1U << 18;
 
+// NOTIFICATION SHOW / NOTIFICATION CO SHOW
+constexpr uint32_t NOTIFICATION_NEXT_EVENT = 1U << 19;
+constexpr uint32_t NOTIFICATION_DISMISS_EVENT = 1U << 20;
+
 /*
 *   Other Events
 *   Events received by other tasks [RTC Time Sync Task, Background Task]

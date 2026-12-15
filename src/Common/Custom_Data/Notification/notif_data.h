@@ -17,20 +17,20 @@ struct NotifData
 {
 private:
     std::deque<NotifInfo> notif_infos;
-    const size_t MAX_NOTIFICATION;
+    const size_t max_notification;
     SemaphoreHandle_t notif_mutex_ = nullptr;
 
 public:
-    NotifData(size_t max_notification) : MAX_NOTIFICATION(max_notification)
+    NotifData(size_t max_notification) : max_notification(max_notification)
     {
         notif_mutex_ = xSemaphoreCreateMutex();
     }
 
-    int get_cur_size()
+    size_t get_size()
     {
         xSemaphoreTake(notif_mutex_, portMAX_DELAY);
 
-        int size = notif_infos.size();
+        size_t size = notif_infos.size();
 
         xSemaphoreGive(notif_mutex_);
 
@@ -39,7 +39,7 @@ public:
 
     size_t get_max_size()
     {
-        return MAX_NOTIFICATION;
+        return max_notification;
     }
 
     bool get(size_t index, NotifInfo &out)
@@ -61,17 +61,22 @@ public:
         xSemaphoreGive(notif_mutex_);
     }
 
-    void update(int id, std::string app_name, std::string title, std::string body)
+    void update(
+        int id, std::string app_name, 
+        std::string title, std::string body = "")
     {
         xSemaphoreTake(notif_mutex_, portMAX_DELAY);
 
         std::erase_if(notif_infos, [id](const NotifInfo &x)
                       { return x.id == id; });
 
-        if (notif_infos.size() >= MAX_NOTIFICATION)
+        if (notif_infos.size() >= max_notification)
             notif_infos.pop_back();
 
-        notif_infos.push_front({id, app_name, title, body.substr(0, 256)});
+        
+        notif_infos.push_front(
+            {id, app_name, title, body.substr(0, 256)});
+        
 
         xSemaphoreGive(notif_mutex_);
     }

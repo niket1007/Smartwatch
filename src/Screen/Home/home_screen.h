@@ -24,6 +24,7 @@ private:
     esp_err_t update_bat_percent_fields();
     esp_err_t update_bat_charging_fields();
     esp_err_t update_datetime_fields();
+    esp_err_t update_notification_fields();
     const lv_image_dsc_t *get_battery_icon(bool charging, int percent);
     
 public:
