@@ -14,6 +14,24 @@ fun parseStatus(json: JSONObject, at: Long): Sample? {
     return Sample(at, bat, json.optInt("chg") == 1)
 }
 
+/**
+ * Average % lost per day while off the charger: drops between consecutive readings, over the time they took.
+ * Null with under an hour of discharge or no drop.
+ */
+fun drainPerDay(s: List<Sample>): Double? {
+    var drop = 0
+    var ms = 0L
+    for (i in 1 until s.size) {
+        val a = s[i - 1]
+        val b = s[i]
+        if (a.chg || b.chg || b.bat > a.bat) continue // charging, or charged between readings
+        drop += a.bat - b.bat
+        ms += b.at - a.at
+    }
+    if (ms < 3_600_000 || drop == 0) return null
+    return drop * 86_400_000.0 / ms
+}
+
 fun toLine(s: Sample) = "${s.at},${s.bat},${if (s.chg) 1 else 0}"
 
 fun fromLine(line: String): Sample? {

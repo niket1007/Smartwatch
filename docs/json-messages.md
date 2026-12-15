@@ -164,14 +164,16 @@ Examples: `31` = weekdays, `96` = weekends, `127` = every day.
 ### `wifi`: the watch's Wi-Fi network
 
 ```json
-{"type":"wifi","ssid":"Home","pass":"secret123"}
+{"type":"wifi","ssid":"Home","pass":"secret123","gmt_offset_sec":19800}
 ```
 
 | Field | Type | Meaning |
 | --- | --- | --- |
 | `ssid` | string, 1–32 bytes | Network name. |
-| `pass` | string, 8–63 chars or empty | Password; empty for an open network. |
+| `pass` | string, 8–63 chars | Password. Required: open networks are not supported. |
+| `gmt_offset_sec` | int, -43200…50400 | Phone's current UTC offset in seconds, DST included (19800 = GMT+05:30). |
 
+- All fields are required; the phone refuses to send until the user taps Calculate for the offset.
 - Sent only when the user taps Save and confirms, while the watch is connected. Not resent on connect.
 - The watch saves it, replacing any earlier network, and restarts.
 - The phone does not keep it, and its log shows `pass` as `***`.

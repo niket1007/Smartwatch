@@ -7,6 +7,8 @@ import com.nsw.companion.alarm.daysText
 import com.nsw.companion.alarm.expire
 import com.nsw.companion.alarm.fromStore
 import com.nsw.companion.alarm.full
+import com.nsw.companion.alarm.nextAlarm
+import com.nsw.companion.alarm.nextRing
 import com.nsw.companion.alarm.toStore
 import org.json.JSONObject
 import org.junit.Assert.assertEquals
@@ -51,6 +53,17 @@ class AlarmTest {
         assertFalse(expire(listOf(once), at(9, 0))[0].on)
         assertTrue(expire(listOf(daily), at(10, 0))[0].on)
         assertEquals(0, JSONObject(alarmsJson(expire(listOf(once), at(9, 1)))).getJSONArray("list").length())
+    }
+
+    @Test fun nextRingHonoursDays() {
+        val now = at(9, 0) // Tue 8 Dec 2026
+        assertEquals(at(6, 30, 9), nextRing(Alarm(6, 30, 31), now, zone)) // weekdays: Wed
+        assertEquals(at(8, 0, 12), nextRing(Alarm(8, 0, 96), now, zone)) // weekends: Sat
+        assertEquals(at(10, 0), nextRing(Alarm(10, 0), now, zone)) // once: today
+        assertEquals(null, nextRing(Alarm(10, 0, on = false), now, zone))
+        val list = listOf(Alarm(8, 0, 96), Alarm(6, 30, 31), Alarm(7, 0, on = false))
+        assertEquals(list[1], nextAlarm(list, now, zone)?.first)
+        assertEquals(null, nextAlarm(emptyList(), now, zone))
     }
 
     @Test fun maxFiveOn() {

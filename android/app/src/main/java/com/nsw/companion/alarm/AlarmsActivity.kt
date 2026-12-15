@@ -6,19 +6,26 @@ import android.app.TimePickerDialog
 import android.os.Bundle
 import android.text.InputFilter
 import android.text.format.DateFormat
+import android.text.format.DateUtils
+import android.view.Gravity
 import android.view.View
 import android.widget.EditText
 import android.widget.LinearLayout
-import android.widget.ScrollView
 import android.widget.Switch
+import android.widget.TextView
 import com.nsw.companion.log.LogStore
+import com.nsw.companion.ui.Orbit
 import com.nsw.companion.ui.card
+import com.nsw.companion.ui.dp
+import com.nsw.companion.ui.figure
 import com.nsw.companion.ui.filledButton
+import com.nsw.companion.ui.glowCard
 import com.nsw.companion.ui.horizontal
 import com.nsw.companion.ui.label
-import com.nsw.companion.ui.padForSystemBars
 import com.nsw.companion.ui.share
 import com.nsw.companion.ui.stack
+import com.nsw.companion.ui.tabScreen
+import com.nsw.companion.ui.title
 import com.nsw.companion.ui.toast
 import com.nsw.companion.ui.vertical
 
@@ -26,21 +33,39 @@ import com.nsw.companion.ui.vertical
 class AlarmsActivity : Activity() {
 
     private lateinit var rows: LinearLayout
+    private lateinit var nextCard: LinearLayout
+    private lateinit var nextTime: TextView
+    private lateinit var nextWhen: TextView
     private var alarms = listOf<Alarm>()
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         LogStore.init(this)
         rows = vertical()
-        val column = vertical().apply {
-            addView(horizontal().apply {
-                share(label("Alarms", 26f, bold = true))
-                addView(filledButton("Add") { edit(null) })
-            })
-            stack(label("The watch rings the alarms that are on, max $MAX_ON. Tap to edit, long-press to delete.", dim = true), 4)
-            stack(rows, 12)
+        nextTime = figure(sizeSp = 44f)
+        nextWhen = label(sizeSp = 13f).apply { setTextColor(Orbit.INK_SOFT) }
+        nextCard = vertical().apply {
+            glowCard()
+            addView(label("Next alarm", 13f, bold = true).apply { setTextColor(Orbit.ACCENT) })
+            stack(nextTime, 6)
+            stack(nextWhen, 6)
         }
-        setContentView(ScrollView(this).apply { addView(column); padForSystemBars(extraDp = 20) })
+        val add = filledButton("+") { edit(null) }.apply {
+            textSize = 24f
+            contentDescription = "Add alarm"
+            setPadding(0, 0, 0, 0)
+        }
+        val content = vertical().apply {
+            addView(horizontal().apply {
+                share(title("Alarms"))
+                addView(add, LinearLayout.LayoutParams(dp(48), dp(48)))
+            })
+            stack(label("The watch rings the alarms that are on (max $MAX_ON).", dim = true), 6)
+            stack(nextCard, 18)
+            stack(rows, 6)
+            stack(label("Tap to edit · long-press to delete", 12f, dim = true).apply { gravity = Gravity.CENTER }, 14)
+        }
+        tabScreen(content, AlarmsActivity::class.java)
     }
 
     override fun onStart() {
@@ -56,14 +81,42 @@ class AlarmsActivity : Activity() {
     }
 
     private fun show() {
+        val now = System.currentTimeMillis()
+        val next = nextAlarm(alarms, now)
+        nextCard.visibility = if (next == null) View.GONE else View.VISIBLE
+        if (next != null) {
+            val (a, at) = next
+            nextTime.text = "%02d:%02d".format(a.h, a.m)
+            nextWhen.text = "${dayName(at)} · in ${untilText(at - now)}"
+        }
+
         rows.removeAllViews()
-        if (alarms.isEmpty()) rows.stack(label("No alarms. Tap Add.", dim = true))
-        alarms.forEachIndexed { i, a -> rows.stack(row(i, a), 8) }
+        if (alarms.isEmpty()) rows.stack(label("No alarms yet. Tap + to add one.", dim = true), 12)
+        alarms.forEachIndexed { i, a -> rows.stack(row(i, a), 12) }
+    }
+
+    private fun dayName(at: Long) = when {
+        DateUtils.isToday(at) -> "Today"
+        DateUtils.isToday(at - DateUtils.DAY_IN_MILLIS) -> "Tomorrow"
+        else -> DateFormat.format("EEEE", at).toString()
+    }
+
+    private fun untilText(ms: Long): String {
+        val mins = (ms + 59_999) / 60_000
+        val d = mins / 1440
+        val h = mins % 1440 / 60
+        val m = mins % 60
+        return when {
+            d > 0 -> "$d d $h h"
+            h > 0 -> "$h h $m m"
+            else -> "$m m"
+        }
     }
 
     private fun row(i: Int, a: Alarm): View {
         val toggle = Switch(this).apply {
             isChecked = a.on
+            contentDescription = "Alarm %02d:%02d".format(a.h, a.m)
             setOnCheckedChangeListener { _, on ->
                 if (on == a.on) return@setOnCheckedChangeListener // our own reset below
                 if (on && full(alarms)) {
@@ -73,12 +126,14 @@ class AlarmsActivity : Activity() {
                 update(alarms.replace(i, a.copy(on = on).armed(System.currentTimeMillis())))
             }
         }
-        val sub = listOf(daysText(a.days), a.label).filter { it.isNotEmpty() }.joinToString("  ·  ")
-        return vertical().apply {
-            card(clickable = true)
-            addView(horizontal().apply { share(label("%02d:%02d".format(a.h, a.m), 28f, bold = true)); addView(toggle) })
-            addView(label(sub, dim = true))
-            alpha = if (a.on) 1f else 0.6f
+        val sub = listOf(a.label, daysText(a.days)).filter { it.isNotEmpty() }.joinToString(" · ")
+        return horizontal().apply {
+            card(clickable = true, dim = !a.on)
+            share(vertical().apply {
+                addView(figure("%02d:%02d".format(a.h, a.m)).apply { if (!a.on) setTextColor(Orbit.MUTED) })
+                stack(label(sub, 13f).apply { setTextColor(if (a.on) Orbit.INK_SOFT else Orbit.DIM) }, 6)
+            })
+            addView(toggle)
             setOnClickListener { edit(i) }
             setOnLongClickListener {
                 AlertDialog.Builder(this@AlarmsActivity)

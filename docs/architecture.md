@@ -9,16 +9,16 @@ The app has no runtime dependencies and no XML layouts. Every screen is built in
 | Package | Files | Role |
 | --- | --- | --- |
 | `bluetooth` | `BleConnection`, `BleService`, `BootReceiver` | The GATT link, the foreground service that owns it, auto-connect after reboot |
-| `home` | `MainActivity` | Scan, pair, connect, status, Wi-Fi form, entry to every other screen |
+| `home` | `MainActivity`, `PairActivity` | Home: status ring, connect / forget, feature tiles, Wi-Fi dialog. Pair: scan and bond |
 | `notify` | `Notify`, `NotifyListener`, `AppsActivity`, `DebugActivity` | App notifications to the watch, per-app settings, mock senders for testing |
 | `call` | `Calls` | Phone call state to the watch, ACCEPT / END from the watch |
 | `weather` | `Weather` | Location + Open-Meteo forecast, on the watch's request |
 | `music` | `Music` | Media session state to the watch, playback controls from it |
 | `alarm` | `Alarms`, `AlarmsActivity` | The alarm list, kept on the phone and synced to the watch |
 | `battery` | `Battery`, `BatteryActivity` | Watch battery history and graph |
-| `wifi` | `Wifi` | Builds and validates the Wi-Fi line |
+| `wifi` | `Wifi` | Builds and validates the Wi-Fi line (network + GMT offset) |
 | `log` | `LogStore`, `LogActivity` | BLE traffic log, in memory and on disk |
-| `ui` | `Ui` | View helpers shared by all screens (`label`, `card`, `stack`, `toast`, ...) |
+| `ui` | `Ui` | The dark "Orbit" palette (`Orbit`), view helpers shared by all screens (`label`, `card`, `stack`, `toast`, ...) and the bottom tab bar (`tabScreen`) |
 
 ## Architecture
 
@@ -26,6 +26,7 @@ The app has no runtime dependencies and no XML layouts. Every screen is built in
 flowchart LR
     subgraph Screens
         MA[MainActivity]
+        PA[PairActivity]
         AA[AlarmsActivity]
         DA[DebugActivity]
         BA[BatteryActivity]
@@ -55,6 +56,7 @@ flowchart LR
     WATCH(((Watch)))
 
     MA -- connect / disconnect / send wifi --> BS
+    PA -- save paired watch --> BS
     NL --> N --> BS
     PS --> C --> BS
     MS --> M --> BS
@@ -77,16 +79,18 @@ flowchart LR
 
 ## Pairing and connection
 
-### Scan and pair (`MainActivity`)
+### Scan and pair (`PairActivity`)
 
-1. **Scan** → `startScan()` → `ready()` checks BLUETOOTH_SCAN / CONNECT and that Bluetooth is on.
+Home opens `PairActivity` when no watch is saved (or from its menu); the scan starts on open.
+
+1. `startScan()` → `btReady()` checks BLUETOOTH_SCAN / CONNECT and that Bluetooth is on.
 2. `bluetoothLeScanner.startScan()` with a `ScanFilter` on the Nordic UART service UUID, low-latency mode. A 10 s timer calls `onScanTimeout()`.
 3. `scanCallback.onScanResult()` adds one card per new address (`deviceRow()`).
 4. Tapping a card → `pick(device, name)`:
-    - already bonded → `saveAndConnect()` straight away;
+    - already bonded → `saved()` straight away;
     - not bonded → `device.createBond()`, and the user types the passkey shown on the watch.
-5. `bondReceiver` gets `ACTION_BOND_STATE_CHANGED`: `BOND_BONDED` → `saveAndConnect()`, `BOND_NONE` → "Pairing failed".
-6. `saveAndConnect()` → `BleService.save(address, name)` into SharedPreferences `ble` → `connect()`.
+5. `bondReceiver` gets `ACTION_BOND_STATE_CHANGED`: `BOND_BONDED` → `saved()`, `BOND_NONE` → "Pairing failed".
+6. `saved()` → `BleService.save(address, name)` into SharedPreferences `ble` → `RESULT_OK`; `MainActivity.onActivityResult()` → `connect()`.
 
 ### Starting the service
 
@@ -255,16 +259,16 @@ watch sends {"type":"status","bat":87,"chg":1}
 → onChange → BatteryActivity.render() → BatteryGraph.invalidate()
 ```
 
-`BatteryGraph` is a custom `View` that draws the percentage line, green bands while charging, and a tooltip for the reading nearest the finger.
+`BatteryGraph` is a custom `View` that draws the percentage line over the picked range (24 h / 7 days / 30 days), tinted bands while charging, and a tooltip for the reading nearest the finger.
 
 ### Wi-Fi
 
 ```
-MainActivity Save → saveWifi()
-→ wifiError(ssid, pass): SSID 1–32 bytes; password empty or 8–63 chars
-→ confirm dialog → must be CONNECTED
-→ BleService.send(wifiJson(ssid, pass), logAs = wifiJson(ssid, "***"))
-→ password field cleared; the watch saves the network and restarts
+MainActivity Wi-Fi tile → wifiDialog() → Calculate → localGmtOffsetSec() (phone time zone, DST included) → Save
+→ wifiError(ssid, pass, offset): SSID 1–32 bytes, not blank; password 8–63 chars; offset calculated
+→ invalid: toast, dialog reopens with what was typed → must be CONNECTED
+→ BleService.send(wifiJson(ssid, pass, offset), logAs = wifiJson(ssid, "***", offset))
+→ the watch saves the network and restarts
 ```
 
 The phone never stores the Wi-Fi credentials.

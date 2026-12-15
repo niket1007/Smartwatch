@@ -36,6 +36,20 @@ fun nextDue(h: Int, m: Int, now: Long, zone: ZoneId = ZoneId.systemDefault()): L
     return t.toInstant().toEpochMilli()
 }
 
+/** When [a] next rings after [now], honouring its repeat days; null if it is off. */
+fun nextRing(a: Alarm, now: Long, zone: ZoneId = ZoneId.systemDefault()): Long? {
+    if (!a.on) return null
+    var t = ZonedDateTime.ofInstant(Instant.ofEpochMilli(nextDue(a.h, a.m, now, zone)), zone)
+    if (a.days != 0) {
+        while (a.days and (1 shl (t.dayOfWeek.value - 1)) == 0) t = t.plusDays(1) // ends within 7 days: days != 0
+    }
+    return t.toInstant().toEpochMilli()
+}
+
+/** The alarm that rings soonest and when, or null if none is on. */
+fun nextAlarm(list: List<Alarm>, now: Long, zone: ZoneId = ZoneId.systemDefault()) =
+    list.mapNotNull { a -> nextRing(a, now, zone)?.let { a to it } }.minByOrNull { it.second }
+
 /** Call after a change that may switch a once alarm on or move its time: sets when it rings. */
 fun Alarm.armed(now: Long, zone: ZoneId = ZoneId.systemDefault()) =
     if (on && days == 0) copy(dueAt = nextDue(h, m, now, zone)) else this
