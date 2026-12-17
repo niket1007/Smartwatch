@@ -22,3 +22,19 @@ std::array<std::string, 2> StorageManager::fetch_wifi_credentials()
 
     return {ssid, password};
 }
+
+void StorageManager::store_gmt_offset(long gmt_offset)
+{
+    preferences.begin("RTC", false);
+    preferences.putLong("GMT_OFFSET", gmt_offset);
+    preferences.end();
+}
+
+long StorageManager::fetch_gmt_offset()
+{
+    preferences.begin("RTC", true);
+    long gmt_offset = preferences.getLong("GMT_OFFSET", 19800); // default value is india gmt offset
+    preferences.end();
+
+    return gmt_offset;
+}

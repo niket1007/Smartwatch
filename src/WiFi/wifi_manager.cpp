@@ -16,7 +16,7 @@ esp_err_t WifiManager::init()
 
     std::array<std::string, 2> cred = storage_manager.fetch_wifi_credentials();
     if(cred[0].empty() or cred[1].empty()) {
-        errored = true;
+        errored = 1;
         return ESP_FAIL;
     }
 
@@ -36,11 +36,11 @@ esp_err_t WifiManager::init()
 
     if(WiFi.status() != WL_CONNECTED)
     {
-        errored = true;
+        errored = 1;
         return ESP_FAIL;
     }
 
-    errored = false;
+    errored = 0;
     return ESP_OK;
 }
 
@@ -63,18 +63,18 @@ void WifiManager::update_local_credentials(std::string ssid, std::string passwor
 esp_err_t WifiManager::deinit() {
     if (!WiFi.disconnect(true))
     {
-        errored = true;
+        errored = 1;
         return ESP_FAIL;
     }
 
     if (!WiFi.mode(WIFI_OFF))
     {
-        errored = true;
+        errored = 1;
         return ESP_FAIL;
     }
 
     vTaskDelay(pdMS_TO_TICKS(150));
 
-    errored = false;
+    errored = 0;
     return ESP_OK;
 }

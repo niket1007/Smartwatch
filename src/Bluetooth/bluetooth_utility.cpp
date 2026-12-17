@@ -163,6 +163,15 @@ void handle_navigation_notification(JsonDocument *json)
 
 void handle_wifi_notification(JsonDocument *json)
 {
+    //{"type":"wifi","ssid":"Home","pass":"secret123","gmt_offset_sec":19800}
+
+    JsonDocument &d = *json;
+    
+    wifi_manager.update_local_credentials(d["ssid"], d["pass"]);
+    storage_manager.store_gmt_offset(d["gmt_offset_sec"] | 19800L);
+    storage_manager.store_wifi_credentials();
+
+    esp_restart();
 }
 
 void handle_music_notification(JsonDocument *json)

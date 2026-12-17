@@ -219,7 +219,7 @@ esp_err_t BluetoothManager::init()
     pServer = NimBLEDevice::createServer();
     if (pServer == nullptr)
     {
-        init_errored = true;
+        init_errored = 1;
         log_error("Failed to create BLE server");
         return ESP_FAIL;
     }
@@ -229,7 +229,7 @@ esp_err_t BluetoothManager::init()
     NimBLEService *pService = pServer->createService(BLE_SERVICE_UUID);
     if (pService == nullptr)
     {
-        init_errored = true;
+        init_errored = 1;
         log_error("Failed to create BLE service");
         return ESP_FAIL;
     }
@@ -239,7 +239,7 @@ esp_err_t BluetoothManager::init()
 
     if (pTxCharacteristic == nullptr)
     {
-        init_errored = true;
+        init_errored = 1;
         log_error("Failed to create TX characteristic");
         return ESP_FAIL;
     }
@@ -253,7 +253,7 @@ esp_err_t BluetoothManager::init()
 
     if (pRxCharacteristic == nullptr)
     {
-        init_errored = true;
+        init_errored = 1;
         log_error("Failed to create RX characteristic");
         return ESP_FAIL;
     }
@@ -264,7 +264,7 @@ esp_err_t BluetoothManager::init()
     esp_err_t result = init_advertising();
     if (result != ESP_OK)
     {
-        init_errored = true;
+        init_errored = 1;
         log_error("Failed to start BLE advertising");
         return result;
     }
@@ -273,7 +273,7 @@ esp_err_t BluetoothManager::init()
     ble_status = BLE_STATUS::DISCONNECTED;
     log_debug("Bluetooth initialized successfully");
 
-    init_errored = false;
+    init_errored = 0;
     return ESP_OK;
 }
 
@@ -283,7 +283,7 @@ esp_err_t BluetoothManager::init_advertising()
 
     if (pAdvertising == nullptr)
     {
-        init_errored = true;
+        init_errored = 1;
         log_error("BLE advertising object is null");
         return ESP_FAIL;
     }
@@ -299,13 +299,13 @@ esp_err_t BluetoothManager::init_advertising()
 
     if (!pAdvertising->start())
     {
-        init_errored = true;
+        init_errored = 1;
         log_error("Failed to start BLE advertising");
         return ESP_FAIL;
     }
 
     log_debug("BLE advertising started as %s", BLE_DEVICE_NAME);
-    init_errored = false;
+    init_errored = 0;
     return ESP_OK;
 }
 
@@ -326,7 +326,7 @@ esp_err_t BluetoothManager::deinit()
     pServer = nullptr;
     pTxCharacteristic = nullptr;
 
-    deinit_errored = !ok;
+    deinit_errored = ok ? 0 : 1;
     if (!ok)
     {
         // is_initialised stays true so the next DEINIT event retries.

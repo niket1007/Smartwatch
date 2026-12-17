@@ -9,9 +9,6 @@ class RTCManager
     private:
         SensorPCF85063 rtc;
         RTC_DateTime current_datetime;
-
-        const long  GMT_OFFSET_SEC = 19800;
-        const int   DAYLIGHT_OFFSET_SEC = 0;
         const char* NTP_SERVER = "pool.ntp.org";
         const char* BACKUP_NTP_SERVER = "time.nist.gov";
 
@@ -21,7 +18,7 @@ class RTCManager
 
 
     public:
-        bool errored;
+        int errored = -1;
         
         esp_err_t init();
         esp_err_t sync();

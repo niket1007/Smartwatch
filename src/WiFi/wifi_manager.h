@@ -11,7 +11,7 @@ class WifiManager
         const int WIFI_MAX_ATTEMPTS = 20;
 
     public:
-        bool errored;
+        int errored = -1;
         
         esp_err_t init();
         esp_err_t deinit();

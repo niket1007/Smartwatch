@@ -15,7 +15,7 @@ private:
     XPowersAXP2101 power;
 
 public:
-    bool errored;
+    int errored = -1;
 
     esp_err_t init();
     esp_err_t refresh();

@@ -45,8 +45,8 @@ public:
     static String rxBuffer;
     static std::string connected_device_name;
     static volatile bool stopping; // set during deinit so onDisconnect doesn't restart advertising
-    bool init_errored;
-    bool deinit_errored;
+    int init_errored = -1;
+    int deinit_errored = -1;
 
 
     esp_err_t init();

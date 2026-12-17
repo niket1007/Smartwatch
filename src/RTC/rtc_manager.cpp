@@ -7,23 +7,23 @@ esp_err_t RTCManager::init()
 {
   if (!rtc.begin(Wire, IIC_SDA, IIC_SCL)) 
   {
-    errored = true;
+    errored = 1;
     return ESP_FAIL;
   } 
 
-  errored = false;
+  errored = 0;
   return ESP_OK;
 }
 
 esp_err_t RTCManager::sync() 
 {
-    configTime(GMT_OFFSET_SEC, DAYLIGHT_OFFSET_SEC, NTP_SERVER, BACKUP_NTP_SERVER);
+    configTime(storage_manager.fetch_gmt_offset(), 0, NTP_SERVER, BACKUP_NTP_SERVER); // Daylight is included in gmt offset sec
 
     struct tm timeinfo;
 
     if (!getLocalTime(&timeinfo, 15000))
     {
-        errored = true;
+        errored = 1;
         log_error("Failed to obtain time from NTP server");
         return ESP_FAIL;
     } 
@@ -41,7 +41,7 @@ esp_err_t RTCManager::sync()
 
     }
 
-    errored = false;
+    errored = 0;
     return ESP_OK;
 }
 

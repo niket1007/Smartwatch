@@ -46,12 +46,12 @@ esp_err_t BatteryManager::init()
 
         delay(50);
 
-        errored = false;
+        errored = 0;
 
         return ESP_OK;
     }
 
-    errored = true;
+    errored = 1;
     return ESP_FAIL;
 }
 

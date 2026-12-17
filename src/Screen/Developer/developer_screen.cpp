@@ -4,32 +4,34 @@
 
 static constexpr const char *TAG = "DEVELOPER_SCREEN";
 
+static const char *status_text(int s) { return s < 0 ? "Not run" : s ? "Error" : "Success"; }
+
 
 esp_err_t DeveloperScreen::on_enter()
 {
     lv_label_set_text(
         objects.wifi_dev_status_label, 
-        wifi_manager.errored ? "Error" : "Success"
+        status_text(wifi_manager.errored)
     );
 
     lv_label_set_text(
         objects.rtc_dev_status_label, 
-        rtc_manager.errored ? "Error" : "Success"
+        status_text(rtc_manager.errored)
     );
 
     lv_label_set_text(
         objects.ble_init_dev_status_label, 
-        bluetooth_manager.init_errored ? "Error" : "Success"
+        status_text(bluetooth_manager.init_errored)
     );
 
     lv_label_set_text(
         objects.ble_deinit_dev_status_label, 
-        bluetooth_manager.deinit_errored ? "Error" : "Success"
+        status_text(bluetooth_manager.deinit_errored)
     );
 
     lv_label_set_text(
         objects.battery_dev_status_label, 
-        battery_manager.errored ? "Error" : "Success"
+        status_text(battery_manager.errored)
     );
 
     lv_label_set_text(
